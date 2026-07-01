@@ -1,0 +1,105 @@
+\documentclass[conference]{IEEEtran}
+%\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+%Template version as of 6/27/2024
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\begin{document}
+
+\title{Blackjack Paper
+}
+
+\author{\IEEEauthorblockN{1\textsuperscript{st} Josian Müller}
+\IEEEauthorblockA{\textit{MAI} \\
+\textit{THWS}\\
+Würzburg, Germany}
+}
+
+\maketitle
+
+\begin{abstract}
+ one paragraph: RL rediscovers Basic Strategy and Thorp's count from self-play, validated against the known optima; rule variations and a richer count are studied; the finding is the richness/stability trade-off; headline numbers.
+\end{abstract}
+
+\begin{IEEEkeywords}
+blackjack, reinforcement learning, monte carlo
+\end{IEEEkeywords}
+
+\section{Introduction}
+Blackjack is a often used benchmark for Reinforcement Learning as it has a known mathematical optimum. This was for example shown in the book `Beat the Dealer : A Winning Strategy for the Game of Twenty-One' by Edward O. Thorp~\cite{thorp1962beat}. Furthermore, Blackjack is a known finite Markov-Decision-Process~\cite{Sutton1998}(p. 98 et seq.) These properties make it extremely suitable for Reinforcement Learning.
+
+As Blackjacks optimal policies are known in a closed form it is of interest to find out if Reinforcement Learning can learn these policies itself from finite play. Furthermore, when taking steps towards higher profits we are forced to extend the state representation and thereby making stable estimation even more difficult.
+Therefore we will be exploring various methods to increase profits by scaling the difficulty of the learning processs in different steps and thus increasing the size of the state representation while using the ground truth optima to evaluate the effectiveness of applied methods. 
+
+This approach will ultimately try to push past the boundaries of the point count system introduced in~\cite{thorp1962beat} and demonstrate different strategies to learn policies for various scenarios. Starting off we will attempt to learn the basic strategy for Blackjack with various Reinforcement Learning algorithms, followed by the point count system from~\cite{thorp1962beat}. We will then investigate the impact on expected profits when playing under slightly changed house rules.
+Additionally the effectiveness of the point count system will be evaluated depending on the number of Decks in the shoe. Then, to try and beat human players, we will attempt to implement a more nuanced counting strategy that will vastly increase the state space to try to increase profits further. 
+
+We will start by defining important concepts in depth followed by a closer look into the Reinforcement Learning Agents. Then the experimental environment will be introduced to allow for reproducability of the experiments and their evaluation that follow.
+
+\section{Background and Problem}
+baseline rules (6-deck, S17, 3:2, DAS…); the MDP (state = player total, dealer upcard, soft, pair, count bucket; actions = hit/stand/double/split/insurance/bet 1–5; per-hand terminal net-profit reward); Basic Strategy and the Hi-Lo index + bet ramp as the known optima. → seeds "state-action space size."
+
+\section{Reinforcement Learning Player}
+("what you did", reproducible) — the algorithm family you built (MC on/off-policy, Q-learning, SARSA, E-SARSA, Double-Q; no external framework); split/terminal-reward handling; the step-size/convergence analysis as a headline (constant- TD sits in a noise ball wider than the action-value gaps and never converges → doubling is lost; sample-average / 1/N fixes it) — this is the stability thread introduced early; state-space size estimate. → answers "stable Q(·,·)? how do you deal with it?"
+
+\section{Methodology}
+This section introduces the learning environment and methods used for the experiments. 
+
+\subsection{Setup}
+The experiments were implemented in a Python 3.12.13 environment using external libraries \texttt{numpy}, \texttt{pandas}, \texttt{matplotlib} and \texttt{tqdm}.
+
+\section{Experiments and Evaluation}
+organize as the ladder, each rung answering a required question:
+
+A. Validation on Basic Strategy — multi-seed learning curves, deviation heatmap → 0, EV → known optimum with CRN-paired 95 % CIs. → "profit estimates correct?"
+B. Algorithm comparison — who learns fastest/most stably (MC vs TD, Double-Q vs Q, maximization bias). → "how do algorithms behave; advantages/disadvantages?"
+C. Complete Point-Count + betting — learned bet-ramp vs Thorp's; EV crosses positive; back it with the bankroll/risk figure.
+D. Rule variations (H17, decks) — deviation maps show which cells move and the bet-ramp steepens; explain each with theory (H17 strengthens the dealer → double 11 vs A, etc.; fewer decks → steeper advantage-vs-count → wider profitable spread). → "explain why rule changes caused the policy changes."
+E. Richer count (the improvement) — define it (side-count of aces / higher-correlation or composition-aware count), show higher profit, then the cost: bigger state space, sparse extreme-count buckets, how you stabilize. → closes the red line.
+
+\section{Conclusion}
+the richness/stability lesson in one line; limitations (tabular, count autocorrelation in the ruin estimate); outlook (function approximation for the richer state, deeper penetration, Kelly betting).
+
+\begin{itemize}
+\item a
+\end{itemize}
+
+\subsection{Equations}
+\begin{equation}
+a+b=\gamma\label{eq}
+\end{equation}
+
+\begin{table}[htbp]
+\caption{Table Type Styles}
+\begin{center}
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{Table}&\multicolumn{3}{|c|}{\textbf{Table Column Head}} \\
+\cline{2-4} 
+\textbf{Head} & \textbf{\textit{Table column subhead}}& \textbf{\textit{Subhead}}& \textbf{\textit{Subhead}} \\
+\hline
+copy& More table copy$^{\mathrm{a}}$& &  \\
+\hline
+\multicolumn{4}{l}{$^{\mathrm{a}}$Sample of a Table footnote.}
+\end{tabular}
+\label{tab1}
+\end{center}
+\end{table}
+
+\begin{figure}[htbp]
+\centerline{\includegraphics{fig1.png}}
+\caption{Example of a figure caption.}
+\label{fig}
+\end{figure}
+
+\bibliographystyle{IEEEtran}
+\bibliography{IEEEfull,references}
+
+\end{document}
