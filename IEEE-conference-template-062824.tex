@@ -44,10 +44,94 @@ Additionally the effectiveness of the point count system will be evaluated depen
 We will start by defining important concepts in depth followed by a closer look into the Reinforcement Learning Agents. Then the experimental environment will be introduced to allow for reproducability of the experiments and their evaluation that follow.
 
 \section{Background and Problem}
-baseline rules (6-deck, S17, 3:2, DAS…); the MDP (state = player total, dealer upcard, soft, pair, count bucket; actions = hit/stand/double/split/insurance/bet 1–5; per-hand terminal net-profit reward); Basic Strategy and the Hi-Lo index + bet ramp as the known optima. → seeds "state-action space size."
+To use Reinforcement Learning to learn a policy for Blackjack we first have to understand the baseline rules of the game and our environment. We will be playing Blackjack with a six Deck shoe that is continuous, meaning it does not get reshuffled between rounds. We will be using standard house rules where the dealer stands draws up to a value of less or equal to 16. Blackjack will pay the Standard 3:2 amount. We allow doubling on any two cards as well as double after split. \textcolor{red}{split after split?} 
+Insurance is always offered when the dealer shows an ace, however we do not allow surrendering. The baseline bet is always 1. Most of these rules are taken from~\cite{thorp1962beat} to make comparison to the basic strategy in the book easier. This is also necessary as rule changes shift the house edge, which will throw us off when comparing to the numbers from~\cite{thorp1962beat} and~\cite{Sutton1998}.
+
+The Problem we are trying to solve with Reinforcement Learning is a Markov-Decision-Process~\cite{Sutton1998}(p. 98 et seq.) which means we are looking at a tuple of the form (S,~A,~P,~R,~$\gamma$). This means we have a state, an action space, a transition function, rewards and a discount factor $\gamma$. 
+In our case specifically our state consists of:
+\begin{equation}
+    (playerValue, dealerUpcard, isSoft, canSplit)
+\end{equation}
+Our action space for every step is a subspace of:
+\begin{equation}
+    (Hit, Stand, Double, Split, Insurance)
+\end{equation}
+The transition function:
+\begin{equation}
+    P(s' | s, a)
+\end{equation}
+describes the probability of moving to a new state $s'$ given the current state $s$ and action $a$.
+
+The reward function is defined as:
+\begin{equation}
+    R(s, a, s')
+\end{equation}
+The discount factor $\gamma$ is 1 in our case as we have an episodic task with a guaranteed finite ending, which means, that $\gamma$ has no effect.
+
+This problem has as stated a known optima which will be used as ground truth in the experiments. We will be looking at two specific strategies from~\cite{thorp1962beat} for this. 
+
+The first strategy called the `Basic Strategy' is a fixed count independent play strategy against a `full shoe', meaning all cards are possible. This strategy achieves a house edge of $-0.5\%$ meaning, that your expected return when playing with this strategy and a flat bet will be on average $-0.5\%$ per hand. The basic strategy can be visuallized by showing the chart and action for the total value of the hand versus the dealer upcard. This strategy is shown in 
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{figures/basic-strategy-hard.png}}
+\caption{Basic strategy action on hard totals vs. dealer upcard}
+\label{fig:basic-hard-totals}
+\end{figure}
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{figures/basic-strategy-soft.png}}
+\caption{Basic strategy action on soft totals vs. dealer upcard}
+\label{fig:basic-soft-totals}
+\end{figure}
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{figures/basic-strategy-pairs.png}}
+\caption{Basic strategy action on pair totals vs. dealer upcard}
+\label{fig:basic-pairs}
+\end{figure}
+The second strategy that builds on top of the `Basic Strategy' is called `The complete point count system'. This strategy is used to keep track of a specific count and then use this count to make informed bets to increase the returns. This system breaks down as follows:
+\begin{itemize}
+    \item Low Cards (2, 3, 4, 5, 6): These cards are counted as +1 as they fall.  
+    \item High Cards (Aces and 10-value cards): These cards are counted as -1 as they fall.  
+    \item Neutral Cards (7, 8, 9): These cards are entirely ignored and do not change the count.  
+\end{itemize}
+The bets are then placed in accordance to the chart in figure~\ref{fig:complete-point-count} according to the current count.
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{figures/complete_point_count_betting.png}}
+\caption{The complete point count system betting strategy}
+\label{fig:complete-point-count}
+\end{figure}
+
+These strategies build our ground truth that we will attempt to rediscover using Reinforcement Learning strategies. We will furthermore try to improve upon these strategies by using a larger state representation to push profits before estimation becomes a bottleneck.
+
+However to understand this possible bottleneck, we must quantify the size of the state-action space across our scenarios. Let $S$ represent the total number of unique environmental states and $A$ represent the maximum number of legal actions available in those states.
+For just the basic strategy we will get a state-action space of $1154$ as can be seen in the breakdown in table~\ref{tab:detailed_space}. Adding the complete point count strategy on top will yield us a state space of $24234$ already. This demonstrates how quickly the state space can explode into sizes that make it difficult for learning. This is because with a larger or even much larger state space every state will be visited less often on average making the estimation more noisy and in extreme cases even cause states to never be visited at all.
+Therefore this is exactly the problem we will be exploring in the experiments.
+\begin{table*}[htbp]
+\caption{Detailed State-Action Space Breakdown}
+\begin{center}
+\begin{tabular}{|l|c|l|c|}
+\hline
+\textbf{Category} & \textbf{States} & \textbf{Actions} & \textbf{Pairs $(s,a)$} \\
+\hline
+Hard totals (player 5--20 $\times$ dealer 2--A) & 160 & Hit, Stand, Double & 480 \\
+\hline
+Soft totals (A,2--A,9 $\times$ dealer 2--A) & 80 & Hit, Stand, Double & 240 \\
+\hline
+Pairs (10 types $\times$ dealer 2--A) & 100 & Hit, Stand, Double, Split & 400 \\
+\hline
+Insurance (adds action to 34 dealer-A states) & --- & +Insurance & +34 \\
+\hline
+\textbf{Total} & \textbf{340} & & \textbf{1,154} \\
+\hline
+\hline
++ Point count (basic x21, [-10,10]) & \textbf{7140} & --- & \textbf{24234} \\
+\hline
+\end{tabular}
+\label{tab:detailed_space}
+\end{center}
+\end{table*}
+
 
 \section{Reinforcement Learning Player}
-("what you did", reproducible) — the algorithm family you built (MC on/off-policy, Q-learning, SARSA, E-SARSA, Double-Q; no external framework); split/terminal-reward handling; the step-size/convergence analysis as a headline (constant- TD sits in a noise ball wider than the action-value gaps and never converges → doubling is lost; sample-average / 1/N fixes it) — this is the stability thread introduced early; state-space size estimate. → answers "stable Q(·,·)? how do you deal with it?"
+The reinforcement agents were implemented with a tabular $Q(s,a)$ that was specifically structured as a python dictionary of dictionaries in the form of \texttt{Q[state][action]}. This was done because the state space is sparse and not known exactly before. Only states that are actually reached are inserted in the state space this way. The values are initialized optimistically at $0$ to ensure a safe fallback during evaluation when stumbling upon a unvisited state.
 
 \section{Methodology}
 This section introduces the learning environment and methods used for the experiments. 
@@ -75,29 +159,6 @@ the richness/stability lesson in one line; limitations (tabular, count autocorre
 \begin{equation}
 a+b=\gamma\label{eq}
 \end{equation}
-
-\begin{table}[htbp]
-\caption{Table Type Styles}
-\begin{center}
-\begin{tabular}{|c|c|c|c|}
-\hline
-\textbf{Table}&\multicolumn{3}{|c|}{\textbf{Table Column Head}} \\
-\cline{2-4} 
-\textbf{Head} & \textbf{\textit{Table column subhead}}& \textbf{\textit{Subhead}}& \textbf{\textit{Subhead}} \\
-\hline
-copy& More table copy$^{\mathrm{a}}$& &  \\
-\hline
-\multicolumn{4}{l}{$^{\mathrm{a}}$Sample of a Table footnote.}
-\end{tabular}
-\label{tab1}
-\end{center}
-\end{table}
-
-\begin{figure}[htbp]
-\centerline{\includegraphics{fig1.png}}
-\caption{Example of a figure caption.}
-\label{fig}
-\end{figure}
 
 \bibliographystyle{IEEEtran}
 \bibliography{IEEEfull,references}
