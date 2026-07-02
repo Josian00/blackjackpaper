@@ -44,7 +44,7 @@ Additionally the effectiveness of the point count system will be evaluated depen
 We will start by defining important concepts in depth followed by a closer look into the Reinforcement Learning Agents. Then the experimental environment will be introduced to allow for reproducability of the experiments and their evaluation that follow.
 
 \section{Background and Problem}
-To use Reinforcement Learning to learn a policy for Blackjack we first have to understand the baseline rules of the game and our environment. We will be playing Blackjack with a six Deck shoe that is continuous, meaning it does not get reshuffled between rounds. We will be using standard house rules where the dealer stands draws up to a value of less or equal to 16. Blackjack will pay the Standard 3:2 amount. We allow doubling on any two cards as well as double after split. \textcolor{red}{split after split?} 
+To use Reinforcement Learning to learn a policy for Blackjack we first have to understand the baseline rules of the game and our environment. We will be playing Blackjack with a six Deck shoe that is continuous, meaning it does not get reshuffled between rounds. We will be using standard house rules where the dealer stands draws up to a value of less or equal to 16. Blackjack will pay the Standard 3:2 amount. We allow doubling on any two cards as well as double after split. Splitting after splitting is also allowed.
 Insurance is always offered when the dealer shows an ace, however we do not allow surrendering. The baseline bet is always 1. Most of these rules are taken from~\cite{thorp1962beat} to make comparison to the basic strategy in the book easier. This is also necessary as rule changes shift the house edge, which will throw us off when comparing to the numbers from~\cite{thorp1962beat} and~\cite{Sutton1998}.
 
 The Problem we are trying to solve with Reinforcement Learning is a Markov-Decision-Process~\cite{Sutton1998}(p. 98 et seq.) which means we are looking at a tuple of the form (S,~A,~P,~R,~$\gamma$). This means we have a state, an action space, a transition function, rewards and a discount factor $\gamma$. 
@@ -131,7 +131,112 @@ Insurance (adds action to 34 dealer-A states) & --- & +Insurance & +34 \\
 
 
 \section{Reinforcement Learning Player}
-The reinforcement agents were implemented with a tabular $Q(s,a)$ that was specifically structured as a python dictionary of dictionaries in the form of \texttt{Q[state][action]}. This was done because the state space is sparse and not known exactly before. Only states that are actually reached are inserted in the state space this way. The values are initialized optimistically at $0$ to ensure a safe fallback during evaluation when stumbling upon a unvisited state.
+The reinforcement agents were implemented with a tabular $Q(s,a)$ that was specifically structured as a python dictionary of dictionaries in the form of \texttt{Q[state][action]}. This was done because the state space is sparse and not known exactly before. Only states that are actually reached are inserted in the state space this way. The values are initialized optimistically at $0$ to ensure a safe fallback during evaluation when stumbling upon an unvisited state.
+This initialization also ensures that the first update replaces the initialized $0$. A state will only ever hold legal actions which is also why the state action space is smaller than $|S|\times|Amax|$.
+
+During training all agents share the same $\epsilon$-greedy rule (\texttt{choose\_action}) with probability $\epsilon$ to choose a random legal action and otherwise pick $\arg\max_{a} Q(s,a)$.
+During evaluation the $\epsilon$ is set to $0$ to ensure pure greedy exploitation. All profits will be reported under this assumption.
+
+The agents inherit most of their behaviour from a base \texttt{Agent} class. This class provides the skeleton for most of the functionality. A \texttt{TDAgent} class inherits it and implements further functionality needed for the TD-Agents by recording each transition $(s, a, s', legal(s'))$ into a per-hand trajectory so a split's two hands are separate trajectories. 
+These trajectories are then replayed backwards at episode end, deciding for
+each transition whether it is terminal for that hand or an intermediate step,
+and applying the temporal-difference update
+\begin{equation}
+Q(s,a) \leftarrow Q(s,a) + \alpha_t(s,a)\left[\, R + \gamma\, G_{\text{boot}}(s') - Q(s,a) \,\right]
+\label{eq:td_update}
+\end{equation}
+with a step size $\alpha_t(s,a) = 1/N(s,a)$ that decays with the visit count.
+The only term that differs between the TD agents is the bootstrap estimate
+$G_{\text{boot}}(s')$ of the successor state, shown in
+Table~\ref{tab:bootstrap_values}.
+\begin{table}[htbp]
+\caption{Bootstrap Value Estimates by Agent Type}
+\begin{center}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Agent} & \textbf{Bootstrap values $(s')$} \\
+\hline
+Q-Learning & $\max_{a} Q(s',a)$ \\
+\hline
+SARSA & $Q(s',a')$ (the action actually taken next) \\
+\hline
+Expected SARSA & $\sum_{a} \pi_{\epsilon}(a|s') Q(s'a)$ \\
+\hline
+\end{tabular}
+\label{tab:bootstrap_values}
+\end{center}
+\end{table}
+
+\textcolor{red}{reread and check}
+Q-learning is thus off-policy, bootstrapping off the greedy action
+independently of the exploratory action actually taken; SARSA is on-policy,
+bootstrapping off that action; and Expected-SARSA lowers the update variance
+by taking the expectation over the entire $\epsilon$-greedy distribution.
+
+The two Monte Carlo agents fall outside this bootstrapping skeleton, as they
+learn from complete sampled returns $G$ rather than a bootstrapped target:
+\begin{itemize}
+    \item \textbf{First-visit Monte Carlo (On-Policy):} updates toward the
+    terminal hand return $G$ with the same visit-count step size.
+    \begin{equation}
+        Q(s,a) \leftarrow Q(s,a) + \frac{1}{N(s,a)} \big[ G - Q(s,a) \big]
+    \end{equation}
+
+    \item \textbf{Off-Policy Monte Carlo (Weighted Importance Sampling):}
+    learns the greedy target policy while following the $\epsilon$-greedy
+    behaviour policy $b(a\mid s)$. The cumulative weight updates as
+    $C(s,a) \leftarrow C(s,a) + W$; evaluation of a trajectory breaks once the
+    behaviour action leaves the greedy set, otherwise $W \leftarrow W/b(a\mid s)$.
+    \begin{equation}
+        Q(s,a) \leftarrow Q(s,a) + \frac{W}{C(s,a)} \big[ G - Q(s,a) \big]
+    \end{equation}
+\end{itemize}
+
+Design choices for blackjack specifically include rewarding $0$ for intermediate steps and only giving the reward at a terminal state. Trajectories are created per hand with a split yielding independent sub-trajectories. Insurance is folded into the dealer Ace play state key and thus not a seperate dimension.
+
+\subsection{Step Size and Stability}
+Every hand is highly random, so each observed reward is only a noisy sample of
+an action's true value; a value estimate is only as good as the way those
+samples are averaged, which is governed by the step size in
+Eq.~\ref{eq:td_update}.
+
+With a fixed step size $\alpha$ the update always moves a constant fraction
+toward the newest sample, so the estimate never settles: even after many visits
+a single unlucky hand still shifts $Q(s,a)$ by $\alpha$, leaving it fluctuating
+in a band of noise. In blackjack the value gap between the best and second-best
+action is often small---the edge from doubling is a fraction of a unit---and
+when the noise band is wider than that gap the greedy choice is dominated by
+noise rather than signal. This is precisely what we observed: under a constant
+step size the TD agents never learned to double.
+
+We therefore use the decaying step size $\alpha_t(s,a) = 1/N(s,a)$, where
+$N(s,a)$ counts visits to the pair. This is simply the running mean of the
+observed targets---the first visit moves the estimate fully, the hundredth by a
+hundredth---and it satisfies the Robbins--Monro conditions
+$\sum_t \alpha_t = \infty$ and $\sum_t \alpha_t^2 < \infty$~\cite{Sutton1998}:
+large enough to escape the initial value, yet shrinking fast enough that the
+noise averages out and the estimate converges. It also explains why the Monte
+Carlo agents needed no such fix: averaging returns \emph{is} the $1/N$ schedule,
+so they were convergent from the start, while the TD agents converge only once
+their step size is tied to the visit count.
+
+A second, milder effect is specific to Q-learning's $\max$ operator. Taking the
+maximum over noisy next-state estimates tends to pick whichever value was
+overestimated, so Q-learning is biased slightly high (maximization
+bias~\cite{Sutton1998}). Double Q-learning counters this with two independent
+estimates---one selects the greedy action, the other scores it---and we test in
+Section~\ref{sec:experiments} whether this gives a measurable advantage on the
+high-variance decisions such as doubling.
+
+Convergence, however, is only asymptotic: the quality of a $1/N$ estimate still
+depends on how often each state is visited. A fixed number of training hands is
+spread over all states, so enlarging the representation---adding the Hi-Lo count
+($\times 21$), and later a richer count---leaves fewer visits per state, and
+rare states (extreme counts, unusual hands) may be seen only a handful of times
+or never. There the estimates stay noisy no matter how principled the step size.
+This is the trade-off the experiments explore: a richer representation can raise
+the achievable profit but starves the estimator, and whether it pays off depends
+on managing that tension.
 
 \section{Methodology}
 This section introduces the learning environment and methods used for the experiments. 
