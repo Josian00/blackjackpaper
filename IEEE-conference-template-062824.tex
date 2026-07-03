@@ -32,10 +32,10 @@ Würzburg, Germany}
 blackjack, reinforcement learning, monte carlo
 \end{IEEEkeywords}
 
-\section{Introduction}
+\section{Introduction}\label{sec:introduction}
 Blackjack is a often used benchmark for Reinforcement Learning as it has a known mathematical optimum. This was for example shown in the book `Beat the Dealer : A Winning Strategy for the Game of Twenty-One' by Edward O. Thorp~\cite{thorp1962beat}. Furthermore, Blackjack is a known finite Markov-Decision-Process~\cite{Sutton1998}(p. 98 et seq.) These properties make it extremely suitable for Reinforcement Learning.
 
-As Blackjacks optimal policies are known in a closed form it is of interest to find out if Reinforcement Learning can learn these policies itself from finite play. Furthermore, when taking steps towards higher profits we are forced to extend the state representation and thereby making stable estimation even more difficult.
+As Blackjacks optimal policies are known in a closed form it is of interest to find out if Reinforcement Learning can learn these policies itself from finite play. Furthermore, when taking steps towards higher profits we are forced to extend the state representation and thereby making stable estimation difficult.
 Therefore we will be exploring various methods to increase profits by scaling the difficulty of the learning processs in different steps and thus increasing the size of the state representation while using the ground truth optima to evaluate the effectiveness of applied methods. 
 
 This approach will ultimately try to push past the boundaries of the point count system introduced in~\cite{thorp1962beat} and demonstrate different strategies to learn policies for various scenarios. Starting off we will attempt to learn the basic strategy for Blackjack with various Reinforcement Learning algorithms, followed by the point count system from~\cite{thorp1962beat}. We will then investigate the impact on expected profits when playing under slightly changed house rules.
@@ -43,10 +43,11 @@ Additionally the effectiveness of the point count system will be evaluated depen
 
 We will start by defining important concepts in depth followed by a closer look into the Reinforcement Learning Agents. Then the experimental environment will be introduced to allow for reproducability of the experiments and their evaluation that follow.
 
-\section{Background and Problem}
-To use Reinforcement Learning to learn a policy for Blackjack we first have to understand the baseline rules of the game and our environment. We will be playing Blackjack with a six Deck shoe that is continuous, meaning it does not get reshuffled between rounds. We will be using standard house rules where the dealer stands draws up to a value of less or equal to 16. Blackjack will pay the Standard 3:2 amount. We allow doubling on any two cards as well as double after split. Splitting after splitting is also allowed.
+\section{Background and Problem}\label{sec:backgroundandproblem}
+To use Reinforcement Learning to learn a policy for Blackjack we first have to understand the baseline rules of the game and our environment. We will be playing Blackjack with a six Deck shoe that is continuous, meaning it does not get reshuffled between rounds. We will be using standard house rules where the dealer hits up to a value of less or equal to 16 and stands on anything higher. Blackjack will pay the standard 3:2 amount. We allow doubling on any two cards as well as double after split. Splitting after splitting is also allowed.
 Insurance is always offered when the dealer shows an ace, however we do not allow surrendering. The baseline bet is always 1. Most of these rules are taken from~\cite{thorp1962beat} to make comparison to the basic strategy in the book easier. This is also necessary as rule changes shift the house edge, which will throw us off when comparing to the numbers from~\cite{thorp1962beat} and~\cite{Sutton1998}.
 
+\subsection{Markov-Decision-Process}\label{sec:markovdecision}
 The Problem we are trying to solve with Reinforcement Learning is a Markov-Decision-Process~\cite{Sutton1998}(p. 98 et seq.) which means we are looking at a tuple of the form (S,~A,~P,~R,~$\gamma$). This means we have a state, an action space, a transition function, rewards and a discount factor $\gamma$. 
 In our case specifically our state consists of:
 \begin{equation}
@@ -70,7 +71,10 @@ The discount factor $\gamma$ is 1 in our case as we have an episodic task with a
 
 This problem has as stated a known optima which will be used as ground truth in the experiments. We will be looking at two specific strategies from~\cite{thorp1962beat} for this. 
 
-The first strategy called the `Basic Strategy' is a fixed count independent play strategy against a `full shoe', meaning all cards are possible. This strategy achieves a house edge of $-0.5\%$ meaning, that your expected return when playing with this strategy and a flat bet will be on average $-0.5\%$ per hand. The basic strategy can be visuallized by showing the chart and action for the total value of the hand versus the dealer upcard. This strategy is shown in 
+\subsection{Strategies Backed Up by Math}\label{sec:strategies}
+The first strategy called the `Basic Strategy' is a fixed count independent play strategy against a `full shoe', meaning all cards are possible. This strategy achieves a house edge of $0.5\%$ meaning, that your expected return when playing with this strategy and a flat bet will be on average $-0.5\%$ per hand. 
+
+The basic strategy can be visuallized by showing the chart and action for the total value of the hand versus the dealer upcard. This strategy is shown in figures~\ref{fig:basic-hard-totals},~\ref{fig:basic-soft-totals} and~\ref{fig:basic-pairs}. 
 \begin{figure}[htbp]
 \centerline{\includegraphics[width=\columnwidth]{figures/basic-strategy-hard.png}}
 \caption{Basic strategy action on hard totals vs. dealer upcard}
@@ -86,13 +90,14 @@ The first strategy called the `Basic Strategy' is a fixed count independent play
 \caption{Basic strategy action on pair totals vs. dealer upcard}
 \label{fig:basic-pairs}
 \end{figure}
+
 The second strategy that builds on top of the `Basic Strategy' is called `The complete point count system'. This strategy is used to keep track of a specific count and then use this count to make informed bets to increase the returns. This system breaks down as follows:
 \begin{itemize}
-    \item Low Cards (2, 3, 4, 5, 6): These cards are counted as +1 as they fall.  
-    \item High Cards (Aces and 10-value cards): These cards are counted as -1 as they fall.  
-    \item Neutral Cards (7, 8, 9): These cards are entirely ignored and do not change the count.  
+    \item Low Cards (2, 3, 4, 5, 6): These cards are counted as +1 as they get drawn
+    \item High Cards (Aces and 10-value cards): These cards are counted as -1 as they get drawn 
+    \item Neutral Cards (7, 8, 9): These cards are entirely ignored and do not change the count 
 \end{itemize}
-The bets are then placed in accordance to the chart in figure~\ref{fig:complete-point-count} according to the current count.
+The bets are then placed in accordance to the chart in figure~\ref{fig:complete-point-count} with respect to the current count.
 \begin{figure}[htbp]
 \centerline{\includegraphics[width=\columnwidth]{figures/complete_point_count_betting.png}}
 \caption{The complete point count system betting strategy}
@@ -101,8 +106,9 @@ The bets are then placed in accordance to the chart in figure~\ref{fig:complete-
 
 These strategies build our ground truth that we will attempt to rediscover using Reinforcement Learning strategies. We will furthermore try to improve upon these strategies by using a larger state representation to push profits before estimation becomes a bottleneck.
 
+\subsection{The State-Action Space}\label{sec:stateactionspace}
 However to understand this possible bottleneck, we must quantify the size of the state-action space across our scenarios. Let $S$ represent the total number of unique environmental states and $A$ represent the maximum number of legal actions available in those states.
-For just the basic strategy we will get a state-action space of $1154$ as can be seen in the breakdown in table~\ref{tab:detailed_space}. Adding the complete point count strategy on top will yield us a state space of $24234$ already. This demonstrates how quickly the state space can explode into sizes that make it difficult for learning. This is because with a larger or even much larger state space every state will be visited less often on average making the estimation more noisy and in extreme cases even cause states to never be visited at all.
+For just the basic strategy we will get a state-action space of $1154$ as can be seen in the breakdown in table~\ref{tab:detailed_space}. Adding the complete point count strategy on top will yield us a state-action space of $24234$ already. This demonstrates how quickly the state space can explode into sizes that make it difficult for learning. This is because with a larger or even much larger state space every state will be visited less often on average making the estimation more noisy and in extreme cases even cause states to never be visited at all.
 Therefore this is exactly the problem we will be exploring in the experiments.
 \begin{table*}[htbp]
 \caption{Detailed State-Action Space Breakdown}
@@ -122,7 +128,7 @@ Insurance (adds action to 34 dealer-A states) & --- & +Insurance & +34 \\
 \textbf{Total} & \textbf{340} & & \textbf{1,154} \\
 \hline
 \hline
-+ Point count (basic x21, [-10,10]) & \textbf{7140} & --- & \textbf{24234} \\
++ Point count, [-10,10] (basic x21) & \textbf{7140} & --- & \textbf{24234} \\
 \hline
 \end{tabular}
 \label{tab:detailed_space}
@@ -130,9 +136,9 @@ Insurance (adds action to 34 dealer-A states) & --- & +Insurance & +34 \\
 \end{table*}
 
 
-\section{Reinforcement Learning Player}
+\section{Reinforcement Learning Player}\label{sec:reinforcementlearningplayer}
 The reinforcement agents were implemented with a tabular $Q(s,a)$ that was specifically structured as a python dictionary of dictionaries in the form of \texttt{Q[state][action]}. This was done because the state space is sparse and not known exactly before. Only states that are actually reached are inserted in the state space this way. The values are initialized optimistically at $0$ to ensure a safe fallback during evaluation when stumbling upon an unvisited state.
-This initialization also ensures that the first update replaces the initialized $0$. A state will only ever hold legal actions which is also why the state action space is smaller than $|S|\times|Amax|$.
+This initialization also ensures that the first update replaces the initialized $0$. A state will only ever hold legal actions which is also why the state-action space is smaller than $|S|\times|Amax|$.
 
 During training all agents share the same $\epsilon$-greedy rule (\texttt{choose\_action}) with probability $\epsilon$ to choose a random legal action and otherwise pick $\arg\max_{a} Q(s,a)$.
 During evaluation the $\epsilon$ is set to $0$ to ensure pure greedy exploitation. All profits will be reported under this assumption.
@@ -192,59 +198,141 @@ learn from complete sampled returns $G$ rather than a bootstrapped target:
     \end{equation}
 \end{itemize}
 
-Design choices for blackjack specifically include rewarding $0$ for intermediate steps and only giving the reward at a terminal state. Trajectories are created per hand with a split yielding independent sub-trajectories. Insurance is folded into the dealer Ace play state key and thus not a seperate dimension.
+Design choices for blackjack specifically include rewarding $0$ for intermediate steps and only giving the reward at a terminal state. Trajectories are created per hand with a split yielding independent sub-trajectories. The hand that chose split will get the full rewards of both hands while the split off hand will be treated as a single hand and get only it's own reward. Insurance is folded into the dealer Ace play state key and thus not a seperate dimension.
 
 \subsection{Step Size and Stability}
-Every hand is highly random, so each observed reward is only a noisy sample of
-an action's true value; a value estimate is only as good as the way those
-samples are averaged, which is governed by the step size in
-Eq.~\ref{eq:td_update}.
+As every hand is random each observed reward is a noisy sample of an action's true value. This means that a value estimate is only as good as the way those samples are averaged, which is controlled by the step size in equation~\ref{eq:td_update}.
 
-With a fixed step size $\alpha$ the update always moves a constant fraction
-toward the newest sample, so the estimate never settles: even after many visits
-a single unlucky hand still shifts $Q(s,a)$ by $\alpha$, leaving it fluctuating
-in a band of noise. In blackjack the value gap between the best and second-best
-action is often small---the edge from doubling is a fraction of a unit---and
-when the noise band is wider than that gap the greedy choice is dominated by
-noise rather than signal. This is precisely what we observed: under a constant
-step size the TD agents never learned to double.
+When training the TD agents before with a fixed step size $\alpha$, we noticed, that the policy did not converge. 
+This is because the update with a fixed step size always moves a constant fraction
+toward the newest sample, so the estimate never converges, as even after many visits
+a single hand still shifts $Q(s,a)$ by $\alpha$, leaving it noisy. 
+Because the value gap between the best and second-best action is small in blackjack, this can cause the greedy choice to be dominated by noise, which is what we observed in experiments when the Agents never learned to double and their play policy seemed to be mostly random.
 
 We therefore use the decaying step size $\alpha_t(s,a) = 1/N(s,a)$, where
-$N(s,a)$ counts visits to the pair. This is simply the running mean of the
-observed targets---the first visit moves the estimate fully, the hundredth by a
-hundredth---and it satisfies the Robbins--Monro conditions
-$\sum_t \alpha_t = \infty$ and $\sum_t \alpha_t^2 < \infty$~\cite{Sutton1998}:
-large enough to escape the initial value, yet shrinking fast enough that the
-noise averages out and the estimate converges. It also explains why the Monte
-Carlo agents needed no such fix: averaging returns \emph{is} the $1/N$ schedule,
-so they were convergent from the start, while the TD agents converge only once
-their step size is tied to the visit count.
+$N(s,a)$ counts visits to the pair. This is the running mean of the
+observed targets and it satisfies the Robbins--Monro conditions from the book
+$\sum_t \alpha_t = \infty$ and $\sum_t \alpha_t^2 < \infty$~\cite{Sutton1998}.
+This ensures the step size is large enough to escape the initial value, but also shrinking fast enough that the
+noise averages out and the estimate converges.
+This is also why the Monte Carlo agents needed no fix as they were convergent due to the $1/N$ schedule, while TD agents converge only when their step size is tied to the visit count.
 
-A second, milder effect is specific to Q-learning's $\max$ operator. Taking the
-maximum over noisy next-state estimates tends to pick whichever value was
-overestimated, so Q-learning is biased slightly high (maximization
-bias~\cite{Sutton1998}). Double Q-learning counters this with two independent
-estimates---one selects the greedy action, the other scores it---and we test in
-Section~\ref{sec:experiments} whether this gives a measurable advantage on the
-high-variance decisions such as doubling.
+A second effect is specific to Q-learning's $\max$ operator. Taking the
+maximum over noisy next-state estimates tends to pick the value that was
+overestimated, so Q-learning is biased (maximization
+bias~\cite{Sutton1998}).
 
-Convergence, however, is only asymptotic: the quality of a $1/N$ estimate still
-depends on how often each state is visited. A fixed number of training hands is
-spread over all states, so enlarging the representation---adding the Hi-Lo count
-($\times 21$), and later a richer count---leaves fewer visits per state, and
-rare states (extreme counts, unusual hands) may be seen only a handful of times
-or never. There the estimates stay noisy no matter how principled the step size.
-This is the trade-off the experiments explore: a richer representation can raise
-the achievable profit but starves the estimator, and whether it pays off depends
-on managing that tension.
+However the quality of a $1/N$ estimate still depends on how often each state is visited. So enlarging the representation e.g by adding the complete point count
+($\times 21$) as seen in table~\ref{tab:detailed_space}, and later an even larger count, leaves fewer visits per state leading to
+rare states (extreme counts, unusual hands) being seen only a handful of times
+or never. There the estimates stay noisy.
+This is the trade-off the experiments explore.
 
-\section{Methodology}
-This section introduces the learning environment and methods used for the experiments. 
+\section{Experimental Setup}\label{sec:experimentalsetup}
+The experiments were implemented in a Python \texttt{3.12.13} environment using external libraries \texttt{numpy}, \texttt{pandas}, \texttt{matplotlib} and \texttt{tqdm}.
+Every agent was run $\epsilon$--greedy with exponential decay $1\to0.05$ over $80\%$ of training, then held at $0.05$ so that the return averages settle.
+The $\epsilon$ stays above $0$ to ensure learning can still happen as each $(s,a)$ needs many visits for its average to converge.
+Evaluation is done under a full greedy policy with $\epsilon$ at $0$.
 
-\subsection{Setup}
-The experiments were implemented in a Python 3.12.13 environment using external libraries \texttt{numpy}, \texttt{pandas}, \texttt{matplotlib} and \texttt{tqdm}.
+To achieve the necessary computational throughput for simulating millions of episodes, the learning framework had to be oprimized for computational efficiency as earlier tests showed significant slowing after roughly 5 million episodes. 
+Specifically, the Monte Carlo and Temporal Difference action-value updates were changed to use an incremental mean calculation. 
+This helped achieve a constant memory footprint per update in contrast to the naive approach of storing and averaging all historical returns where memory usage exploded.
+
+The environment simulates a continuous 6-deck shoe. The complete point running count is only reset to zero when the shoe is reshuffled. 
+As established in Section~\ref{sec:backgroundandproblem}, integrating this count into the state representation expands the dimensionality.
+
+To ensure reproducibility of experimental results, random numbers were seeded for evaluation to maintain consistent stochastic trajectories across different algorithms.
 
 \section{Experiments and Evaluation}
+\subsection{Testing various Reinforcement Learning Algorithms}
+For the first Experiment we will train multiple Agents using different algorithms and evaluate them against the basic strategy. The used algorithms include:
+\begin{itemize}
+    \item First Visit Monte Carlo
+    \item Off--Policy Monte Carlo
+    \item SARSA
+    \item Expected SARSA
+    \item Q--Learning
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    
+    % --- Row 1 ---
+    \begin{minipage}{0.48\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/mc50m_hard_totals.png}
+        \caption{Caption for first image}
+        \label{fig:img1}
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/offmc50m_hard_totals.png}
+        \caption{Caption for second image}
+        \label{fig:img2}
+    \end{minipage}
+    
+    \vspace{1em} % Adds vertical space between the rows
+    
+    % --- Row 2 ---
+    \begin{minipage}{0.48\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/sarsa50m_hard_totals.png}
+        \caption{Caption for third image}
+        \label{fig:img3}
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/esarsa50m_hard_totals.png}
+        \caption{Caption for fourth image}
+        \label{fig:img4}
+    \end{minipage}
+    
+    \vspace{1em} % Adds vertical space between the rows
+    
+    % --- Row 3 ---
+    \begin{minipage}{0.48\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/qlearning50m_hard_totals.png}
+        \caption{Caption for fifth image}
+        \label{fig:img5}
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/basic-strategy-hard.png}
+        \caption{Caption for sixth image}
+        \label{fig:img6}
+    \end{minipage}
+    
+    % Optional: An overall caption for the entire grid
+    % \caption{Overall description of all six charts.}
+    % \label{fig:full_grid}
+\end{figure}
+The results show that while the agents did not learn the exact basic strategy they have gotten very close leading to the assumption that given more episodes they would have been able to learn the basic strategy perfectly. This holds true for hard and soft hands. However as pairs are much rarer than the other hands we can clearly see that while the agents learned the policy for the most obvious hands (e.g double ace) the policy has not converged completely and many hands dont get split yet. Still given more episodes it is to be expected, that the pairs also converge to the basic strategy.
+
+\subsection{Testing betting policies}
+To investigate the agents capabilities in respect to setting the correct bet amount, we have tested 3 ddifferent scenarios:
+\begin{itemize}
+    \item An Agent running the basic strategy with a flat ($1$) bet
+    \item An Agent running the basic strategy with `Thorp's ramp' bet~\cite{thorp1962beat}
+    \item An Off--MC--Agent that learned betting with counting over 30 million episodes whilst using the play policy of another Off--MC--Agent that learned the play policy over 50 million episodes
+    \item An Off--MC--Agent that learned betting with counting over 30 million episodes whilst using the play policy of another Off--MC--Agent that learned the play policy with counting over 50 million episodes
+    \item \textcolor{red}{An Off--MC--Agent that learned betting with counting and playing with counting over 100 million episodes}
+\end{itemize}
+The results show 
+
+\subsection{Testing rule variations}
+As we have now established a kind of baseline for the performance of the agents it is of interest to implement rule variations and observe the impact this has on the learned policies on profit outlook.
+We have chosen 3 different strategies for this experiment. These are:
+\begin{itemize}
+    \item Training an Off--MC--Agent with the rule change, that the dealer can now hit on soft 17
+    \item Training an Off--MC--Agent with counting, with the rule change, that a shoe now contains only one deck
+\end{itemize}
+
+\subsection{Improving the Complete Point Count}
+Training an Off--MC--Agent with counting following the strategy `Halves'~\cite{wong1994professional} while using the play policy of another Off--MC--Agent that learned the play policy over 50 million episodes without counting
+
+
+
 organize as the ladder, each rung answering a required question:
 
 A. Validation on Basic Strategy — multi-seed learning curves, deviation heatmap → 0, EV → known optimum with CRN-paired 95 % CIs. → "profit estimates correct?"
@@ -255,15 +343,6 @@ E. Richer count (the improvement) — define it (side-count of aces / higher-cor
 
 \section{Conclusion}
 the richness/stability lesson in one line; limitations (tabular, count autocorrelation in the ruin estimate); outlook (function approximation for the richer state, deeper penetration, Kelly betting).
-
-\begin{itemize}
-\item a
-\end{itemize}
-
-\subsection{Equations}
-\begin{equation}
-a+b=\gamma\label{eq}
-\end{equation}
 
 \bibliographystyle{IEEEtran}
 \bibliography{IEEEfull,references}
