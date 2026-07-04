@@ -1,19 +1,19 @@
 # Fdb version 4
-["bibtex build/IEEE-conference-template-062824"] 1783101975.73661 "build/IEEE-conference-template-062824.aux" "build/IEEE-conference-template-062824.bbl" "build/IEEE-conference-template-062824" 1783101980.63177 0
+["bibtex build/IEEE-conference-template-062824"] 1783195784.58486 "build/IEEE-conference-template-062824.aux" "build/IEEE-conference-template-062824.bbl" "build/IEEE-conference-template-062824" 1783195915.05146 0
   "./IEEEfull.bib" 1782900272 19578 c0ccfaf71e2dbefc1314baa4d6199df8 ""
   "./IEEEtran.bst" 1782900272 61632 bc5380b3434a66b895bbc75d3d380540 ""
   "./references.bib" 1783095148 1054 5f429a6c7869b86fb834f4aa37742935 ""
-  "build/IEEE-conference-template-062824.aux" 1783101979 4994 99ea2d578c0da18c89f40c8b339c4190 "pdflatex"
+  "build/IEEE-conference-template-062824.aux" 1783195913 5201 5599a37b8a9a60001dd4b136662b7732 "pdflatex"
   (generated)
   "build/IEEE-conference-template-062824.bbl"
   "build/IEEE-conference-template-062824.blg"
   (rewritten before read)
-["pdflatex"] 1783101976.25894 "c:/Users/josia/blackjackpaper/IEEE-conference-template-062824.tex" "build/IEEE-conference-template-062824.pdf" "IEEE-conference-template-062824" 1783101980.63255 0
-  "IEEE-conference-template-062824.tex" 1783101966 23437 16ab52d9ab50bfddd941d3c4c43f2968 ""
+["pdflatex"] 1783195909.29674 "c:/Users/josia/blackjackpaper/IEEE-conference-template-062824.tex" "build/IEEE-conference-template-062824.pdf" "IEEE-conference-template-062824" 1783195915.05221 0
+  "IEEE-conference-template-062824.tex" 1783195903 26295 327244762e15b2d2fdbdfd1ae47b6984 ""
   "IEEEtran.cls" 1782900262 288304 5b2e4fa15b0f7eabb840ebf67df4c0f7 ""
-  "build/IEEE-conference-template-062824.aux" 1783101979 4994 99ea2d578c0da18c89f40c8b339c4190 "pdflatex"
-  "build/IEEE-conference-template-062824.bbl" 1783101976 1503 b5ca36c4ff4ed76a7318678e297e44b6 "bibtex build/IEEE-conference-template-062824"
-  "c:/Users/josia/blackjackpaper/IEEE-conference-template-062824.tex" 1783101966 23437 16ab52d9ab50bfddd941d3c4c43f2968 ""
+  "build/IEEE-conference-template-062824.aux" 1783195913 5201 5599a37b8a9a60001dd4b136662b7732 "pdflatex"
+  "build/IEEE-conference-template-062824.bbl" 1783195784 1503 b5ca36c4ff4ed76a7318678e297e44b6 "bibtex build/IEEE-conference-template-062824"
+  "c:/Users/josia/blackjackpaper/IEEE-conference-template-062824.tex" 1783195903 26295 327244762e15b2d2fdbdfd1ae47b6984 ""
   "c:/texlive/2025/texmf-dist/fonts/enc/dvips/base/8r.enc" 1753386565 4850 80dc9bab7f31fb78a000ccfed0e27cab ""
   "c:/texlive/2025/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc" 1753384805 2900 1537cc8184ad1792082cd229ecc269f4 ""
   "c:/texlive/2025/texmf-dist/fonts/map/fontname/texfonts.map" 1753388261 3524 cb3e574dea2d1052e39280babc910dc8 ""
@@ -104,15 +104,16 @@
   "c:/texlive/2025/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1753443979 5477612 572d5f2c60983bace6df4e1e496e0cac ""
   "c:/texlive/2025/texmf-var/web2c/pdftex/pdflatex.fmt" 1753444150 2716810 edc57e2e7137a64154f539f01d30878d ""
   "c:/texlive/2025/texmf.cnf" 1753443952 713 e69b156964470283e0530f5060668171 ""
+  "figures/agent_bankroll_timeline.png" 1783191751 633873 bec3d4bdc9a46f84946c07f8e38cefc7 ""
+  "figures/agent_bet_ramp.png" 1783191804 232127 7c73241fbd9e8174adaa63e11401688f ""
+  "figures/agent_ev_forest.png" 1783191742 192753 9f21f56dae9583cae73d07b9227fe6cb ""
+  "figures/agent_learning_curves.png" 1783191789 456175 e53b8fe84f969f53038380bf8beed558 ""
+  "figures/agent_policy_deviation.png" 1783191750 500818 bd81319e84dcf8d6873fbe349f431bbe ""
   "figures/basic-strategy-hard.png" 1783014277 373058 7ee56a5ddae47fba59b4ecceed8f2421 ""
   "figures/basic-strategy-pairs.png" 1783014300 275656 2b29e60f224bf63bbd5db65b2f1a262c ""
   "figures/basic-strategy-soft.png" 1783014289 279600 7cffed3bd628a8a133693fda80075b08 ""
+  "figures/betting_bankroll_timeline.png" 1783191805 563797 aa86303841bec2ea71037adf78a8f558 ""
   "figures/complete_point_count_betting.png" 1783015356 114778 d4b83ffebf846d2dca184a7824588e89 ""
-  "figures/esarsa50m_hard_totals.png" 1783069282 107540 107c997502b268cddc0834546b12cf9e ""
-  "figures/mc50m_hard_totals.png" 1783069282 108781 607f51a343fd3143336def69786e8d66 ""
-  "figures/offmc50m_hard_totals.png" 1783069282 111554 4268774eaa6697888bbc06e3c7a81051 ""
-  "figures/qlearning50m_hard_totals.png" 1783069282 106939 f87d2d0ef5871b5595b4e2962a86c979 ""
-  "figures/sarsa50m_hard_totals.png" 1783069282 107536 210e78909cf2b4513c80f70179d4d78a ""
   (generated)
   "build/IEEE-conference-template-062824.aux"
   "build/IEEE-conference-template-062824.log"
