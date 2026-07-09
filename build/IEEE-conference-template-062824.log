@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025) (preloaded format=pdflatex 2025.7.25)  5 JUL 2026 18:14
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025) (preloaded format=pdflatex 2025.7.25)  9 JUL 2026 19:06
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -279,128 +279,121 @@ LaTeX Font Info:    Trying to load font information for U+msb on input line 25.
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
 
-
+LaTeX Font Info:    Trying to load font information for OT1+pcr on input line 52.
+(c:/texlive/2025/texmf-dist/tex/latex/psnfss/ot1pcr.fd
+File: ot1pcr.fd 2001/06/04 font definitions for OT1/pcr.
+)
 
 [1{c:/texlive/2025/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{c:/texlive/2025/texmf-dist/fonts/enc/dvips/base/8r.enc}
 
 
 ]
-<figures/basic-strategy-hard.png, id=14, 2006.49625pt x 1780.6525pt>
+<figures/basic-strategy-hard.png, id=15, 741.1439pt x 552.94078pt>
 File: figures/basic-strategy-hard.png Graphic file (type png)
 <use figures/basic-strategy-hard.png>
-Package pdftex.def Info: figures/basic-strategy-hard.png  used on input line 79.
-(pdftex.def)             Requested size: 252.0pt x 223.6135pt.
-<figures/basic-strategy-soft.png, id=16, 2006.49625pt x 1281.78876pt>
-File: figures/basic-strategy-soft.png Graphic file (type png)
-<use figures/basic-strategy-soft.png>
-Package pdftex.def Info: figures/basic-strategy-soft.png  used on input line 84.
-(pdftex.def)             Requested size: 252.0pt x 160.96642pt.
-<figures/basic-strategy-pairs.png, id=17, 2006.49625pt x 1382.16376pt>
+Package pdftex.def Info: figures/basic-strategy-hard.png  used on input line 81.
+(pdftex.def)             Requested size: 120.95892pt x 90.2357pt.
+<figures/basic-strategy-pairs.png, id=17, 1480.78218pt x 779.16093pt>
 File: figures/basic-strategy-pairs.png Graphic file (type png)
 <use figures/basic-strategy-pairs.png>
-Package pdftex.def Info: figures/basic-strategy-pairs.png  used on input line 89.
-(pdftex.def)             Requested size: 252.0pt x 173.57146pt.
-<figures/complete_point_count_betting.png, id=18, 638.8668pt x 386.4036pt>
+Package pdftex.def Info: figures/basic-strategy-pairs.png  used on input line 87.
+(pdftex.def)             Requested size: 120.95892pt x 63.64194pt.
+
+Underfull \hbox (badness 7888) in paragraph at lines 88--88
+\OT1/ptm/m/n/8 Fig. 2.  Ba-sic strat-egy ac-tion
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 88--88
+\OT1/ptm/m/n/8 on pair to-tals vs. dealer
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 88--88
+\OT1/ptm/m/n/8 up-card (Green=Hit, Red=Stand,
+ []
+
+<figures/basic-strategy-soft.png, id=18, 1480.78218pt x 697.8572pt>
+File: figures/basic-strategy-soft.png Graphic file (type png)
+<use figures/basic-strategy-soft.png>
+Package pdftex.def Info: figures/basic-strategy-soft.png  used on input line 95.
+(pdftex.def)             Requested size: 120.95892pt x 57.00104pt.
+<figures/complete_point_count_betting.png, id=19, 624.6537pt x 355.5684pt>
 File: figures/complete_point_count_betting.png Graphic file (type png)
 <use figures/complete_point_count_betting.png>
-Package pdftex.def Info: figures/complete_point_count_betting.png  used on input line 102.
-(pdftex.def)             Requested size: 252.0pt x 152.41254pt.
+Package pdftex.def Info: figures/complete_point_count_betting.png  used on input line 101.
+(pdftex.def)             Requested size: 120.95892pt x 68.84996pt.
+
+Overfull \hbox (10.0941pt too wide) in paragraph at lines 125--145
+ [] 
+ []
 
 
 
 
-[2 <./figures/basic-strategy-hard.png> <./figures/basic-strategy-soft.png> <./figures/basic-strategy-pairs.png> <./figures/complete_point_count_betting.png>]
-LaTeX Font Info:    Trying to load font information for OT1+pcr on input line 140.
- (c:/texlive/2025/texmf-dist/tex/latex/psnfss/ot1pcr.fd
-File: ot1pcr.fd 2001/06/04 font definitions for OT1/pcr.
-)
 
-
-Underfull \hbox (badness 1442) in paragraph at lines 212--219
+[2 <./figures/basic-strategy-hard.png> <./figures/basic-strategy-pairs.png> <./figures/basic-strategy-soft.png> <./figures/complete_point_count_betting.png>]
+Underfull \hbox (badness 1442) in paragraph at lines 221--228
 []\OT1/ptm/m/n/10 We there-fore use the de-cay-ing step size $\OML/cmm/m/it/10 []\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 s; a\OT1/cmr/m/n/10 ) =
  []
 
 
 
-[3]
-Underfull \hbox (badness 4582) in paragraph at lines 232--236
+
+Underfull \hbox (badness 4582) in paragraph at lines 240--244
 \OT1/ptm/m/n/10 en-vi-ron-ment us-ing ex-ter-nal li-braries \OT1/pcr/m/n/10 numpy\OT1/ptm/m/n/10 , \OT1/pcr/m/n/10 pandas\OT1/ptm/m/n/10 ,
  []
 
 
 
-<figures/agent_policy_deviation.png, id=33, 884.5848pt x 1037.7972pt>
+[3]
+<figures/agent_policy_deviation.png, id=39, 884.5848pt x 1037.7972pt>
 File: figures/agent_policy_deviation.png Graphic file (type png)
 <use figures/agent_policy_deviation.png>
-Package pdftex.def Info: figures/agent_policy_deviation.png  used on input line 303.
+Package pdftex.def Info: figures/agent_policy_deviation.png  used on input line 311.
 (pdftex.def)             Requested size: 252.0pt x 295.63275pt.
 
 
-[4 <./figures/agent_policy_deviation.png>]
-<figures/agent_bankroll_timeline.png, id=44, 701.2599pt x 398.2077pt>
+<figures/agent_bankroll_timeline.png, id=40, 701.2599pt x 398.2077pt>
 File: figures/agent_bankroll_timeline.png Graphic file (type png)
 <use figures/agent_bankroll_timeline.png>
-Package pdftex.def Info: figures/agent_bankroll_timeline.png  used on input line 312.
+Package pdftex.def Info: figures/agent_bankroll_timeline.png  used on input line 320.
 (pdftex.def)             Requested size: 252.0pt x 143.09338pt.
-<figures/agent_learning_curves.png, id=45, 585.6279pt x 370.5042pt>
-File: figures/agent_learning_curves.png Graphic file (type png)
-<use figures/agent_learning_curves.png>
-Package pdftex.def Info: figures/agent_learning_curves.png  used on input line 320.
-(pdftex.def)             Requested size: 252.0pt x 159.42676pt.
 
 
-
-
-[5 <./figures/agent_bankroll_timeline.png> <./figures/agent_learning_curves.png>]
-<figures/agent_bet_ramp.png, id=51, 548.7702pt x 370.5042pt>
+[4 <./figures/agent_policy_deviation.png> <./figures/agent_bankroll_timeline.png>]
+<figures/agent_bet_ramp.png, id=46, 548.7702pt x 370.5042pt>
 File: figures/agent_bet_ramp.png Graphic file (type png)
 <use figures/agent_bet_ramp.png>
 Package pdftex.def Info: figures/agent_bet_ramp.png  used on input line 338.
 (pdftex.def)             Requested size: 252.0pt x 170.13435pt.
-<figures/betting_bankroll_timeline.png, id=52, 693.792pt x 398.2077pt>
+<figures/betting_bankroll_timeline.png, id=47, 693.792pt x 398.2077pt>
 File: figures/betting_bankroll_timeline.png Graphic file (type png)
 <use figures/betting_bankroll_timeline.png>
 Package pdftex.def Info: figures/betting_bankroll_timeline.png  used on input line 346.
 (pdftex.def)             Requested size: 252.0pt x 144.63672pt.
 
 
-<figures/agent_ev_forest.png, id=53, 714.5094pt x 624.6537pt>
-File: figures/agent_ev_forest.png Graphic file (type png)
-<use figures/agent_ev_forest.png>
-Package pdftex.def Info: figures/agent_ev_forest.png  used on input line 388.
-(pdftex.def)             Requested size: 252.0pt x 220.3096pt.
-LaTeX Info: Symbol \textrightarrow not provided by
-            font family ptm in TS1 encoding.
-            Default family used instead on input line 395.
-LaTeX Info: Symbol \textrightarrow not provided by
-            font family ptm in TS1 encoding.
-            Default family used instead on input line 395.
-LaTeX Info: Symbol \textrightarrow not provided by
-            font family ptm in TS1 encoding.
-            Default family used instead on input line 396.
-LaTeX Info: Symbol \textrightarrow not provided by
-            font family ptm in TS1 encoding.
-            Default family used instead on input line 398.
-LaTeX Info: Symbol \textrightarrow not provided by
-            font family ptm in TS1 encoding.
-            Default family used instead on input line 398.
-LaTeX Info: Symbol \textrightarrow not provided by
-            font family ptm in TS1 encoding.
-            Default family used instead on input line 398.
-LaTeX Info: Symbol \textrightarrow not provided by
-            font family ptm in TS1 encoding.
-            Default family used instead on input line 398.
-LaTeX Info: Symbol \textrightarrow not provided by
-            font family ptm in TS1 encoding.
-            Default family used instead on input line 399.
 
-Underfull \hbox (badness 1533) in paragraph at lines 395--400
-\OT1/ptm/m/n/10 with CRN-paired 95 B. Al-go-rithm com-par-i-son | who
+
+[5 <./figures/agent_bet_ramp.png> <./figures/betting_bankroll_timeline.png>]
+Overfull \hbox (10.0895pt too wide) in paragraph at lines 396--413
+ [] 
+ []
+
+
+Underfull \hbox (badness 1496) in paragraph at lines 417--435
+\OT1/ptm/m/n/10 ba-sic flat bet are around zero ($\OT1/cmr/m/n/10 [\OMS/cmsy/m/n/10 ^^@\OT1/cmr/m/n/10 0\OML/cmm/m/it/10 :\OT1/cmr/m/n/10 0048\OML/cmm/m/it/10 ; \OT1/cmr/m/n/10 +0\OML/cmm/m/it/10 :\OT1/cmr/m/n/10 0072]$ \OT1/ptm/m/n/10 and
  []
 
 
 
-[6{c:/texlive/2025/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc} <./figures/agent_bet_ramp.png> <./figures/betting_bankroll_timeline.png> <./figures/agent_ev_forest.png>] (build/IEEE-conference-template-062824.bbl)
+
+Overfull \hbox (10.07863pt too wide) in paragraph at lines 439--453
+ [] 
+ []
+
+(build/IEEE-conference-template-062824.bbl)
 
 ** Conference Paper **
 Before submitting the final camera ready copy, remember to:
@@ -414,29 +407,25 @@ Before submitting the final camera ready copy, remember to:
 
 
 
-
-
-[7
-
-] (build/IEEE-conference-template-062824.aux)
+[6] (build/IEEE-conference-template-062824.aux)
  ***********
 LaTeX2e <2025-06-01> patch level 1
 L3 programming layer <2025-07-19>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 4355 strings out of 469703
- 69500 string characters out of 5479759
- 487316 words of memory out of 5000000
- 32699 multiletter control sequences out of 15000+600000
- 672413 words of font info for 131 fonts, out of 8000000 for 9000
+ 4337 strings out of 469703
+ 68952 string characters out of 5479759
+ 489288 words of memory out of 5000000
+ 32683 multiletter control sequences out of 15000+600000
+ 672078 words of font info for 130 fonts, out of 8000000 for 9000
  36 hyphenation exceptions out of 8191
- 57i,11n,65p,1295b,336s stack positions out of 10000i,1000n,20000p,200000b,200000s
-<c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cmextra/cmex8.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sfrm1000.pfb><c:/texlive/2025/texmf-dist/fonts/type1/urw/courier/ucrr8a.pfb><c:/texlive/2025/texmf-dist/fonts/type1/urw/times/utmb8a.pfb><c:/texlive/2025/texmf-dist/fonts/type1/urw/times/utmbi8a.pfb><c:/texlive/2025/texmf-dist/fonts/type1/urw/times/utmr8a.pfb><c:/texlive/2025/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on build/IEEE-conference-template-062824.pdf (7 pages, 3044604 bytes).
+ 57i,11n,65p,1037b,336s stack positions out of 10000i,1000n,20000p,200000b,200000s
+<c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cmextra/cmex8.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb><c:/texlive/2025/texmf-dist/fonts/type1/urw/courier/ucrr8a.pfb><c:/texlive/2025/texmf-dist/fonts/type1/urw/times/utmb8a.pfb><c:/texlive/2025/texmf-dist/fonts/type1/urw/times/utmbi8a.pfb><c:/texlive/2025/texmf-dist/fonts/type1/urw/times/utmr8a.pfb><c:/texlive/2025/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
+Output written on build/IEEE-conference-template-062824.pdf (6 pages, 2171361 bytes).
 PDF statistics:
- 146 PDF objects out of 1000 (max. 8388607)
- 78 compressed objects within 1 object stream
+ 131 PDF objects out of 1000 (max. 8388607)
+ 70 compressed objects within 1 object stream
  0 named destinations out of 1000 (max. 500000)
- 51 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 41 words of extra memory for PDF output out of 10000 (max. 10000000)
 

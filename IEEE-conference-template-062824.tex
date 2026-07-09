@@ -25,7 +25,7 @@ Würzburg, Germany}
 \maketitle
 
 \begin{abstract}
-Blackjack provides a unique benchmark for Reinforcement Learning (RL) due to its known mathematical optima and sparse, terminal reward structure. This paper investigates the capacity of various RL algorithms—including Monte Carlo methods, SARSA, Expected SARSA, and Q-Learning—to recover the mathematically optimal count-independent Basic Strategy strictly through finite self-play. Furthermore, we explore the fundamental trade-off between state-space representation richness and estimation stability. By expanding the environmental state space to include Edward Thorp's complete point-count system, and subsequently a highly granular side-count heuristic, we demonstrate how an RL agent can learn superhuman betting and playing policies that yield positive expected values. We evaluate the impact of continuous rule variations, such as dealer hit-on-soft-17 (H17) and varying deck penetrations, on the agent's learned deviations and bet ramps. Our results validate that while extending the state representation increases the theoretical profit ceiling, it exponentially degrades state-action visitation frequency, necessitating robust step-size schedules to overcome maximization bias and estimation noise.
+Blackjack provides a benchmark for Reinforcement Learning (RL) due to its known mathematical optima and terminal reward structure. This paper investigates the capacity of various Reinforcement Learning algorithms to recover the mathematically optimal count-independent Basic Strategy through finite self-play. Furthermore, we explore the trade-off between state-space representation size and estimation stability. By expanding the environmental state space to include Edward Thorp's complete point-count system, and subsequently side-count heuristic, we demonstrate how an RL agent can learn betting and playing policies that yield positive expected values. We evaluate the impact of rule variations, such as dealer hit-on-soft-17 (H17) and single deck counting, on the agent's learned policies. Our results validate that while extending the state representation increases the theoretical profit, it shrinks state-action visitation frequency making policies more noisy.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -33,40 +33,37 @@ blackjack, reinforcement learning, monte carlo
 \end{IEEEkeywords}
 
 \section{Introduction}\label{sec:introduction}
-Blackjack is a often used benchmark for Reinforcement Learning as it has a known mathematical optimum. This was for example shown in the book `Beat the Dealer : A Winning Strategy for the Game of Twenty-One' by Edward O. Thorp~\cite{thorp1962beat}. Furthermore, Blackjack is a known finite Markov-Decision-Process~\cite{Sutton1998}(p. 98 et seq.) These properties make it extremely suitable for Reinforcement Learning.
+Blackjack is a commonly used benchmark for Reinforcement Learning as it has a known mathematical optimum. This was for example shown in the book `Beat the Dealer : A Winning Strategy for the Game of Twenty-One' by Edward O. Thorp~\cite{thorp1962beat}. Furthermore, Blackjack is a known finite Markov-Decision-Process~\cite{Sutton1998}(p. 98 et seq.) These properties make it extremely suitable for Reinforcement Learning.
 
 As Blackjacks optimal policies are known in a closed form it is of interest to find out if Reinforcement Learning can learn these policies itself from finite play. Furthermore, when taking steps towards higher profits we are forced to extend the state representation and thereby making stable estimation difficult.
 Therefore we will be exploring various methods to increase profits by scaling the difficulty of the learning processs in different steps and thus increasing the size of the state representation while using the ground truth optima to evaluate the effectiveness of applied methods. 
 
-This approach will ultimately try to push past the boundaries of the point count system introduced in~\cite{thorp1962beat} and demonstrate different strategies to learn policies for various scenarios. Starting off we will attempt to learn the basic strategy for Blackjack with various Reinforcement Learning algorithms, followed by the point count system from~\cite{thorp1962beat}. We will then investigate the impact on expected profits when playing under slightly changed house rules.
-Additionally the effectiveness of the point count system will be evaluated depending on the number of Decks in the shoe. Then, to try and beat human players, we will attempt to implement a more nuanced counting strategy that will vastly increase the state space to try to increase profits further. 
+This approach will ultimately try to push past the boundaries of the point count system introduced in~\cite{thorp1962beat} and demonstrate different strategies to learn policies for various scenarios. Starting off we will attempt to learn the basic strategy for Blackjack with various Reinforcement Learning algorithms, followed by the point count system from~\cite{thorp1962beat}. We will then investigate the impact on expected profits when playing under changed house rules.
+Then, to try and beat human players, we will attempt to implement a more nuanced counting strategy that will vastly increase the state space to try to increase profits further. 
 
-We will start by defining important concepts in depth followed by a closer look into the Reinforcement Learning Agents. Then the experimental environment will be introduced to allow for reproducability of the experiments and their evaluation that follow.
+We will start by defining important concepts followed by a closer look into the Reinforcement Learning Agents. Then the experimental environment will be introduced to allow for reproducability of the following experiments and their evaluation.
 
 \section{Background and Problem}\label{sec:backgroundandproblem}
-To use Reinforcement Learning to learn a policy for Blackjack we first have to understand the baseline rules of the game and our environment. We will be playing Blackjack with a six Deck shoe that is continuous, meaning it does not get reshuffled between rounds. We will be using standard house rules where the dealer hits up to a value of less or equal to 16 and stands on anything higher. Blackjack will pay the standard 3:2 amount. We allow doubling on any two cards as well as double after split. Splitting after splitting is also allowed.
+To use Reinforcement Learning to learn a policy for Blackjack we first have to understand the baseline rules of the game and our environment. We will be playing Blackjack with a six Deck shoe that is continuous, meaning it does not get reshuffled between rounds. We will be using standard house rules where the dealer hits up to a value of less or equal to 16 and stands on all 17s, including soft 17 and anything higher. This rule for the dealer is often called `S17'. Blackjack will pay the standard 3:2 amount. We allow doubling on any two cards as well as double after split. Splitting after splitting is also allowed.
 Insurance is always offered when the dealer shows an ace, however we do not allow surrendering. The baseline bet is always 1. Most of these rules are taken from~\cite{thorp1962beat} to make comparison to the basic strategy in the book easier. This is also necessary as rule changes shift the house edge, which will throw us off when comparing to the numbers from~\cite{thorp1962beat} and~\cite{Sutton1998}.
 
 \subsection{Markov-Decision-Process}\label{sec:markovdecision}
 The Problem we are trying to solve with Reinforcement Learning is a Markov-Decision-Process~\cite{Sutton1998}(p. 98 et seq.) which means we are looking at a tuple of the form (S,~A,~P,~R,~$\gamma$). This means we have a state, an action space, a transition function, rewards and a discount factor $\gamma$. 
-In our case specifically our state consists of:
-\begin{equation}
-    (playerValue, dealerUpcard, isSoft, canSplit)
-\end{equation}
-Our action space for every step is a subspace of:
-\begin{equation}
-    (Hit, Stand, Double, Split, Insurance)
-\end{equation}
+In our case specifically the state consists of: \texttt{(playerValue, dealerUpcard, isSoft, canSplit)}
+
+Our action space for every step is a subspace of: \texttt{(Hit, Stand, Double, Split, Insurance)}
+
 The transition function:
 \begin{equation}
     P(s' | s, a)
 \end{equation}
 describes the probability of moving to a new state $s'$ given the current state $s$ and action $a$.
 
-The reward function is defined as:
+The reward function defined as:
 \begin{equation}
     R(s, a, s')
 \end{equation}
+describes the immediate reward received for moving to a new state $s'$ given the current state $s$ and action $a$.
 The discount factor $\gamma$ is 1 in our case as we have an episodic task with a guaranteed finite ending, which means, that $\gamma$ has no effect.
 
 This problem has as stated a known optima which will be used as ground truth in the experiments. We will be looking at two specific strategies from~\cite{thorp1962beat} for this. 
@@ -76,33 +73,45 @@ The first strategy called the `Basic Strategy' is a fixed count independent play
 
 The basic strategy can be visuallized by showing the chart and action for the total value of the hand versus the dealer upcard. This strategy is shown in figures~\ref{fig:basic-hard-totals},~\ref{fig:basic-soft-totals} and~\ref{fig:basic-pairs}. 
 \begin{figure}[htbp]
-\centerline{\includegraphics[width=\columnwidth]{figures/basic-strategy-hard.png}}
-\caption{Basic strategy action on hard totals vs. dealer upcard}
-\label{fig:basic-hard-totals}
-\end{figure}
-\begin{figure}[htbp]
-\centerline{\includegraphics[width=\columnwidth]{figures/basic-strategy-soft.png}}
-\caption{Basic strategy action on soft totals vs. dealer upcard}
-\label{fig:basic-soft-totals}
-\end{figure}
-\begin{figure}[htbp]
-\centerline{\includegraphics[width=\columnwidth]{figures/basic-strategy-pairs.png}}
-\caption{Basic strategy action on pair totals vs. dealer upcard}
-\label{fig:basic-pairs}
+    \centering
+    
+    % - Row 1 -
+    \begin{minipage}{0.48\columnwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/basic-strategy-hard.png}
+        \caption{Basic strategy action on hard totals vs. dealer upcard (Green=Hit, Red=Stand, Blue=Double)}
+        \label{fig:basic-hard-totals}
+    \end{minipage}
+    \begin{minipage}{0.48\columnwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/basic-strategy-pairs.png}
+        \caption{Basic strategy action on pair totals vs. dealer upcard (Green=Hit, Red=Stand, Blue=Double, Yellow=Split)}
+        \label{fig:basic-pairs}
+    \end{minipage}
+        
+    % - Row 2 -
+    \begin{minipage}{0.48\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/basic-strategy-soft.png}
+        \caption{Basic strategy action on soft totals vs. dealer upcard (Green=Hit, Red=Stand, Blue=Double)}
+        \label{fig:basic-soft-totals}
+    \end{minipage}
+    \begin{minipage}{0.48\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/complete_point_count_betting.png}
+        \caption{The complete point count system betting strategy}
+        \label{fig:complete-point-count}
+    \end{minipage}
+    
 \end{figure}
 
 The second strategy that builds on top of the `Basic Strategy' is called `The complete point count system'. This strategy is used to keep track of a specific count and then use this count to make informed bets to increase the returns. This system breaks down as follows:
 \begin{itemize}
-    \item \textbf{Low Cards (2--6):} Counted as $+1$, as their removal benefits the player.
-    \item \textbf{High Cards (10--Ace):} Counted as $-1$, as their removal benefits the casino. 
-    \item \textbf{Neutral Cards (7--9):} Assigned a value of $0$ and ignored.
+    \item \textbf{Low Cards (2-6):} Counted as $+1$, as their removal benefits the player.
+    \item \textbf{High Cards (10-Ace):} Counted as $-1$, as their removal benefits the casino. 
+    \item \textbf{Neutral Cards (7-9):} Assigned a value of $0$ and ignored.
 \end{itemize}
 The bets are then placed in accordance to the chart in figure~\ref{fig:complete-point-count} with respect to the current count.
-\begin{figure}[htbp]
-\centerline{\includegraphics[width=\columnwidth]{figures/complete_point_count_betting.png}}
-\caption{The complete point count system betting strategy}
-\label{fig:complete-point-count}
-\end{figure}
 
 These strategies build our ground truth that we will attempt to rediscover using Reinforcement Learning strategies. We will furthermore try to improve upon these strategies by using a larger state representation to push profits before estimation becomes a bottleneck.
 
@@ -110,30 +119,31 @@ These strategies build our ground truth that we will attempt to rediscover using
 However to understand this possible bottleneck, we must quantify the size of the state-action space across our scenarios. Let $S$ represent the total number of unique environmental states and $A$ represent the maximum number of legal actions available in those states.
 For just the basic strategy we will get a state-action space of $1154$ as can be seen in the breakdown in table~\ref{tab:detailed_space}. Adding the complete point count strategy on top will yield us a state-action space of $24234$ already. This demonstrates how quickly the state space can explode into sizes that make it difficult for learning. This is because with a larger or even much larger state space every state will be visited less often on average making the estimation more noisy and in extreme cases even cause states to never be visited at all.
 Therefore this is exactly the problem we will be exploring in the experiments.
-\begin{table*}[htbp]
+\begin{table}[htbp]
 \caption{Detailed State-Action Space Breakdown}
 \begin{center}
+\resizebox{1.04\columnwidth}{!}{
 \begin{tabular}{|l|c|l|c|}
 \hline
 \textbf{Category} & \textbf{States} & \textbf{Actions} & \textbf{Pairs $(s,a)$} \\
 \hline
-Hard totals (player 5--20 $\times$ dealer 2--A) & 160 & Hit, Stand, Double & 480 \\
+Hard totals (player 5-20 $\times$ dealer 2-A) & 160 & Hit, Stand, Double & 480 \\
 \hline
-Soft totals (A,2--A,9 $\times$ dealer 2--A) & 80 & Hit, Stand, Double & 240 \\
+Soft totals (A,2-A,9 $\times$ dealer 2-A) & 80 & Hit, Stand, Double & 240 \\
 \hline
-Pairs (10 types $\times$ dealer 2--A) & 100 & Hit, Stand, Double, Split & 400 \\
+Pairs (10 types $\times$ dealer 2-A) & 100 & Hit, Stand, Double, Split & 400 \\
 \hline
-Insurance (adds action to 34 dealer-A states) & --- & +Insurance & +34 \\
+Insurance (adds action to 34 dealer-A states) & - & +Insurance & +34 \\
 \hline
 \textbf{Total} & \textbf{340} & & \textbf{1,154} \\
 \hline
 \hline
-+ Point count, [-10,10] (basic x21) & \textbf{7140} & --- & \textbf{24234} \\
++ Point count, [-10,10] (basic x21) & \textbf{7140} & - & \textbf{24234} \\
 \hline
-\end{tabular}
+\end{tabular}}
 \label{tab:detailed_space}
 \end{center}
-\end{table*}
+\end{table}
 
 
 \section{Reinforcement Learning Player}\label{sec:reinforcementlearningplayer}
@@ -164,31 +174,30 @@ Table~\ref{tab:bootstrap_values}.
 \hline
 Q-Learning & $\max_{a} Q(s',a)$ \\
 \hline
-SARSA & $Q(s',a')$ (the action actually taken next) \\
+Sarsa & $Q(s',a')$ (the action actually taken next) \\
 \hline
-Expected SARSA & $\sum_{a} \pi_{\epsilon}(a|s') Q(s'a)$ \\
+Expected Sarsa & $\sum_{a} \pi_{\epsilon}(a|s') Q(s',a)$ \\
 \hline
 \end{tabular}
 \label{tab:bootstrap_values}
 \end{center}
 \end{table}
 
-\textcolor{red}{reread and check}
-Q-learning is thus off-policy, bootstrapping off the greedy action
-independently of the exploratory action actually taken; SARSA is on-policy,
-bootstrapping off that action; and Expected-SARSA lowers the update variance
+Q-Learning is thus off-policy, bootstrapping off the greedy action
+independently of the exploratory action actually taken. Sarsa is on-policy,
+bootstrapping off the same action and Expected-Sarsa lowers the update variance
 by taking the expectation over the entire $\epsilon$-greedy distribution.
 
 The two Monte Carlo agents fall outside this bootstrapping skeleton, as they
 learn from complete sampled returns $G$ rather than a bootstrapped target:
 \begin{itemize}
-    \item \textbf{First-visit Monte Carlo (On-Policy) (MC):} updates toward the
+    \item \textbf{First-Visit Monte Carlo (On-Policy) (MC):} updates toward the
     terminal hand return $G$ with the same visit-count step size.
     \begin{equation}
         Q(s,a) \leftarrow Q(s,a) + \frac{1}{N(s,a)} \big[ G - Q(s,a) \big]
     \end{equation}
 
-    \item \textbf{Off-Policy Monte Carlo (Weighted Importance Sampling) (Off--MC):}
+    \item \textbf{Off-Policy Monte Carlo (Weighted Importance Sampling) (Off-MC):}
     learns the greedy target policy while following the $\epsilon$-greedy
     behaviour policy $b(a\mid s)$. The cumulative weight updates as
     $C(s,a) \leftarrow C(s,a) + W$; evaluation of a trajectory breaks once the
@@ -207,30 +216,29 @@ When training the TD agents before with a fixed step size $\alpha$, we noticed, 
 This is because the update with a fixed step size always moves a constant fraction
 toward the newest sample, so the estimate never converges, as even after many visits
 a single hand still shifts $Q(s,a)$ by $\alpha$, leaving it noisy. 
-Because the value gap between the best and second-best action is small in blackjack, this can cause the greedy choice to be dominated by noise, which is what we observed in experiments when the Agents never learned to double and their play policy seemed to be mostly random.
+Because the value gap between the best and second-best action is small in blackjack, this can cause the greedy choice to be drowned out by noise, which is what we observed in experiments when the Agents never learned to double and their play policy seemed to be mostly random.
 
 We therefore use the decaying step size $\alpha_t(s,a) = 1/N(s,a)$, where
 $N(s,a)$ counts visits to the pair. This is the running mean of the
-observed targets and it satisfies the Robbins--Monro conditions from the book
+observed targets and it satisfies the Robbins-Monro conditions from the book
 $\sum_t \alpha_t = \infty$ and $\sum_t \alpha_t^2 < \infty$~\cite{Sutton1998}.
 This ensures the step size is large enough to escape the initial value, but also shrinking fast enough that the
 noise averages out and the estimate converges.
 This is also why the Monte Carlo agents needed no fix as they were convergent due to the $1/N$ schedule, while TD agents converge only when their step size is tied to the visit count.
 
-A second effect is specific to Q-learning's $\max$ operator. Taking the
+A second effect is specific to Q-Learning's $\max$ operator. Taking the
 maximum over noisy next-state estimates tends to pick the value that was
-overestimated, so Q-learning is biased (maximization
+overestimated, so Q-Learning is biased (maximization
 bias~\cite{Sutton1998}).
 
 However the quality of a $1/N$ estimate still depends on how often each state is visited. So enlarging the representation e.g by adding the complete point count
 ($\times 21$) as seen in table~\ref{tab:detailed_space}, and later an even larger count, leaves fewer visits per state leading to
 rare states (extreme counts, unusual hands) being seen only a handful of times
-or never. There the estimates stay noisy.
-This is the trade-off the experiments explore.
+or never. This can lead to the estimates staying noisy even for many training episodes.
 
 \section{Experimental Setup}\label{sec:experimentalsetup}
 The experiments were implemented in a Python \texttt{3.12.13} environment using external libraries \texttt{numpy}, \texttt{pandas}, \texttt{matplotlib} and \texttt{tqdm}.
-Every agent was run $\epsilon$--greedy with exponential decay $1\to0.05$ over $80\%$ of training, then held at $0.05$ so that the return averages settle.
+Every agent was run $\epsilon$-greedy with exponential decay $1\to0.05$ over $80\%$ of training, then held at $0.05$ so that the return averages settle.
 The $\epsilon$ stays above $0$ to ensure learning can still happen as each $(s,a)$ needs many visits for its average to converge.
 Evaluation is done under a full greedy policy with $\epsilon$ at $0$.
 
@@ -256,9 +264,9 @@ Multiple Reinforcement Learning agents were trained for the experiments. Their c
 \hline
 Basic Strategy & 0 & Fixed (Basic Strategy) & Fixed (Flat Bet) \\
 \hline
-On-Policy MC & 50M & Trained & Fixed (Flat Bet) \\
+MC & 50M & Trained & Fixed (Flat Bet) \\
 \hline
-Off--MC & 50M & Trained & Fixed (Flat Bet) \\
+Off-MC & 50M & Trained & Fixed (Flat Bet) \\
 \hline
 Sarsa & 50M & Trained & Fixed (Flat Bet) \\
 \hline
@@ -266,23 +274,23 @@ Q-Learning & 50M & Trained & Fixed (Flat Bet) \\
 \hline
 E-Sarsa & 50M & Trained & Fixed (Flat Bet) \\
 \hline
-Off--MC + counting & 50M & Trained (With Count) & Fixed (Flat Bet) \\
+Off-MC + counting & 50M & Trained (With Count) & Fixed (Flat Bet) \\
 \hline
-Off--MC H17 & 50M & Trained & Fixed (Flat Bet) \\
+Off-MC H17 & 50M & Trained & Fixed (Flat Bet) \\
 \hline
-Off--MC 1-Deck & 50M & Trained (With Count) & Fixed (Flat Bet) \\
-\hline
-Basic + Thorp bet & 0 & Fixed (Basic Strategy) & Fixed (Thorp Ramp) \\
+Off-MC 1-Deck & 50M & Trained (With Count) & Fixed (Flat Bet) \\
 \hline
 Basic + flat bet & 0 & Fixed (Basic Strategy) & Fixed (Flat Bet) \\
 \hline
-Off--MC + learned bet & 30M & Off--MC & Trained \\
+Basic + Thorp bet & 0 & Fixed (Basic Strategy) & Fixed (Thorp) \\
 \hline
-Counting Off--MC + learned bet & 30M & Off--MC + counting & Trained \\
+Off-MC + learned bet & 30M & Off-MC & Trained \\
 \hline
-Off--MC + learned counting and betting & 100M & Trained (With Count) & Trained \\
+Counting Off-MC + learned bet & 30M & Off-MC + counting & Trained \\
 \hline
-Off--MC + counting improved and betting & 100M & Trained (Improved Count) & Trained \\
+Off-MC + learned count and bet & 100M & Trained (With Count) & Trained \\
+\hline
+Off-MC + sidecount and bet & 100M & Trained (Improved Count) & Trained \\
 \hline
 \end{tabular}
 \label{tab:agent_configs}
@@ -293,113 +301,182 @@ Off--MC + counting improved and betting & 100M & Trained (Improved Count) & Trai
 For the first Experiment we will train multiple Agents using different algorithms and evaluate them against the basic strategy. The used algorithms include:
 \begin{itemize}
     \item First Visit Monte Carlo (MC)
-    \item Off--Policy Monte Carlo (Off--MC)
-    \item SARSA
-    \item Expected SARSA
-    \item Q--Learning
+    \item Off-Policy Monte Carlo (Off-MC)
+    \item Sarsa
+    \item Expected Sarsa
+    \item Q-Learning
 \end{itemize}
 
 \begin{figure}[htbp]
 \centerline{\includegraphics[width=\linewidth]{figures/agent_policy_deviation.png}}
-\caption{Policy deviation from basic}
+\caption{Policy deviation from the basic strategy}
 \label{fig:policydeviation}
 \end{figure}
 
-The results in the policy deviation chart in figure~\ref{fig:policydeviation} show that while the agents did not learn the exact basic strategy they have gotten very close leading to the assumption that given more episodes they would have been able to learn the basic strategy perfectly. This holds true for hard and soft hands. However as pairs are much rarer than the other hands we can clearly see that while the agents learned the policy for the most obvious hands (e.g double ace) the policy has not converged completely and many hands dont get split correctly yet. Still given more episodes it is to be expected, that the pairs also converge to the basic strategy.
-The numbers show that Off--MC has gotten closest to the basic strategy with $89.4\%$ agreement. Second best is Q-Learning with an agreement to basic strategy of $85.5\%$. Then in third place is Monte Carlo with $80\%$ while SARSA and E--SARSA tie at $78.7\%$.
+The results in the policy deviation chart in figure~\ref{fig:policydeviation} show that while the agents did not learn the exact basic strategy they have gotten very close leading to the assumption that given more episodes they are expected to have been able to learn the basic strategy. This holds true for hard and soft hands. However as pairs are much rarer than the other hands we can clearly see that while the agents learned the policy for the most obvious hands (e.g double ace) the policy has not converged completely and many hands dont get split correctly yet. Still given more episodes it is to be expected, that the pairs also converge to the basic strategy.
+The numbers in figure~\ref{fig:policydeviation} and table~\ref{tab:results} show that Off-MC has gotten closest to the basic strategy with $89.4\%$ agreement. Second best is Q-Learning with an agreement to basic strategy of $85.5\%$. Then in third place is Monte Carlo with $80\%$ while Sarsa and E-Sarsa tie at $78.7\%$.
 
 \begin{figure}[htbp]
 \centerline{\includegraphics[width=\columnwidth]{figures/agent_bankroll_timeline.png}}
-\caption{Bankroll}
+\caption{Bankroll of the flat betting agents starting from 100 units}
 \label{fig:bankroll}
 \end{figure}
 
-Figure~\ref{fig:bankroll} shows the bankroll of the agents when running a flat bet of $1$ for their learned strategy. It can be seen that all of the Agents (\texttt{First Visit Monte Carlo}, \texttt{Off--MC}, \texttt{SARSA}, \texttt{Expected SARSA}, \texttt{Q--Learning}) loose money continuously over time with small winnings throughout but in total a big loss. In comparison to the basic strategy, that stays almost neutral, we can see that the agents could not match it. \texttt{E--Sarsa} performed the worst followed by \texttt{SARSA} and \texttt{MC}. \texttt{Q--Learning} performs much better and \texttt{Off--MC} is the best of the basic agents.
-
-\begin{figure}[htbp]
-\centerline{\includegraphics[width=\columnwidth]{figures/agent_learning_curves.png}}
-\caption{Agent learning curves}
-\label{fig:learningcurves}
-\end{figure}
-
-The learning curves of some agents is shown in figure~\ref{fig:learningcurves}. These agents include the basic agents with the addition of a counting \texttt{Off--MC} agent. The plot shows 1 million learning episodes with the expected value per hand as well as the + and -- 1 standard deviation band. We can see that the counting agent shows the highest variance which makes sense as it has the largest state-action space in comparison to the other basic agents. 
+Figure~\ref{fig:bankroll} shows the bankroll of the agents when running a flat bet of $1$ for their learned strategy. It can be seen that all of the Agents (\texttt{First Visit Monte Carlo}, \texttt{Off-MC}, \texttt{Sarsa}, \texttt{Expected Sarsa}, \texttt{Q-Learning}) loose money continuously over time with small winnings throughout but in total a big loss. In comparison to the basic strategy, that stays almost neutral, we can see that the agents could not match it. \texttt{E-Sarsa} performed the worst followed by \texttt{Sarsa} and \texttt{MC}. \texttt{Q-Learning} performs much better and \texttt{Off-MC} is the best of the basic agents.
 
 \subsection{Testing betting policies}
-To investigate the agents capabilities in respect to setting the correct bet amount, we have tested 3 different scenarios:
+To investigate the agents capabilities in respect to setting the correct bet amount, we have tested 5 different scenarios:
 \begin{itemize}
     \item An Agent running the basic strategy with a flat ($1$) bet
-    \item An Agent running the basic strategy with `Thorp's ramp' bet~\cite{thorp1962beat}
-    \item An Off--MC--Agent that learned betting with counting over 30 million episodes whilst using the play policy of another Off--MC--Agent that learned the play policy over 50 million episodes
-    \item An Off--MC--Agent that learned betting with counting over 30 million episodes whilst using the play policy of another Off--MC--Agent that learned the play policy with counting over 50 million episodes
-    \item An Off--MC--Agent that learned betting with counting and playing with counting over 100 million episodes
+    \item An Agent running the basic strategy with Thorp's bet~\cite{thorp1962beat}
+    \item An Off-MC-Agent that learned betting with counting over 30 million episodes whilst using the play policy of another Off-MC-Agent that learned the play policy over 50 million episodes
+    \item An Off-MC-Agent that learned betting with counting over 30 million episodes whilst using the play policy of another Off-MC-Agent that learned the play policy with counting over 50 million episodes
+    \item An Off-MC-Agent that learned betting with counting and playing with counting over 100 million episodes
 \end{itemize}
 
 \begin{figure}[htbp]
 \centerline{\includegraphics[width=\columnwidth]{figures/agent_bet_ramp.png}}
-\caption{Bet ramp}
+\caption{Chosen bet depending on the current count and agent}
 \label{fig:betramp}
 \end{figure}
 
-The graphs in figure~\ref{fig:betramp} show the chosen bet by each agent depending on the current count. Here we can clearly see the comparison to the bet amount proposed by Thorp in~\cite{thorp1962beat}. We can see that all agents learn to bet more than the `Thorp' bet, which is the expected behaviour, as Thorp's only reason not to bet the full amount is to avoid detection in a casino, even though it would be mathematically optimal to bet the highest possible amount. However we can see that the agents did not converge full after bein trained for 50 million episodes. The agent that learned counting and betting at the same time over 100 million episodes shows the best convergence in betting behaviour as it bets the full amount from zero upwards.
+The graphs in figure~\ref{fig:betramp} show the chosen bet by each agent depending on the current count. Here we can clearly see the comparison to the bet amount proposed by Thorp in~\cite{thorp1962beat}. We can see that all agents learn to bet more than the `Thorp' bet, which is the expected behaviour, as Thorp's only reason not to bet the full amount is to avoid detection in a casino, even though it would be mathematically optimal to bet the highest possible amount. However we can see that none of the agents converged fully. The \texttt{Off-MC + learned count and bet} agent that learned counting and betting at the same time over 100 million episodes shows the best convergence in betting behaviour as it bets the full amount from zero upwards.
 
 \begin{figure}[htbp]
 \centerline{\includegraphics[width=\columnwidth]{figures/betting_bankroll_timeline.png}}
-\caption{Betting bankroll}
+\caption{Bankroll of the agents with betting starting from 100 units}
 \label{fig:bettingbankroll}
 \end{figure}
 
-The figure~\ref{fig:bettingbankroll} shows the amount of money the betting agents make or loose across one million episodes with a starting amount of 100. We can clearly see that all agents earn money apart from the basic strategy agent with flat bet, which is the expected behaviour, as the basic strategy alone has a negative expectedd value per hand. The worst betting agent is the one using the \texttt{counting Off--MC} as playing behaviour, that learned betting over 30 million episodes. The next best agent is the one using \texttt{Off--MC} as playing behaviour, that learned betting also over 30 million episodes. It gets slightly beaten by the basic strategy with `Thorp's' bet. The best result by some margin is achieved by the \texttt{Off--MC learned counting and betting} agent that learned counting and betting at the same time over 100 million episodes.
+The figure~\ref{fig:bettingbankroll} shows the amount of money the betting agents make or loose across one million episodes with a starting amount of 100. We can clearly see that all agents earn money apart from the basic strategy agent with flat bet, which is the expected behaviour, as the basic strategy alone has a negative expected value per hand. The worst betting agent is the one using the \texttt{counting Off-MC} as playing behaviour, that learned betting over 30 million episodes. The next best agent is the one using \texttt{Off-MC} as playing behaviour, that also learned betting over 30 million episodes. It gets slightly beaten by the basic strategy with `Thorp's' bet. The best result by some margin is achieved by the \texttt{Off-MC + learned count and bet} agent that learned counting and betting at the same time over 100 million episodes.
 
 \subsection{Testing rule variations}
-As we have now established a kind of baseline for the performance of the agents it is of interest to implement rule variations and observe the impact this has on the learned policies on profit outlook.
-We have chosen 3 different strategies for this experiment. These are:
+As we have now established a kind of baseline for the performance of the agents it is of interest to implement rule variations and observe the impact this has on the learned policies' profit outlook.
+We have chosen 2 different strategies for this experiment. These are:
 \begin{itemize}
-    \item Training an Off--MC--Agent with the rule change, that the dealer can now hit on soft 17
-    \item Training an Off--MC--Agent with counting, with the rule change, that a shoe now contains only one deck
+    \item Training an Off-MC-Agent with the rule change, that the dealer can now hit on soft 17 (H17)
+    \item Training an Off-MC-Agent with counting, with the rule change, that a shoe now contains only one deck
 \end{itemize}
+The impact of these rule changes is visible in the corresponding rows of
+Table~\ref{tab:results} and in the bankrolls in~\ref{fig:bankroll}. Allowing the dealer to hit on soft 17 shifts the
+\texttt{Off-MC H17} agent to an EV/hand of $-0.0042$ ($0.39\%$ house edge),
+a worsened result from the $-0.0021$ of the equivalent stand-on-17 agent,
+which matches the known result that H17 favours the dealer. Additionally,
+reducing the shoe to a single deck lets the counting-aware \texttt{Off-MC
+1-Deck} agent reach a positive EV/hand of $+0.0073$ with a $95\%$ confidence interval fully
+above zero. This is because the running count moves faster and swings more often in a shallow shoe with additionally 
+a single-deck being a near neutral base game to begin with.
+
 
 \subsection{Improving the Complete Point Count}
-Training an Off--MC--Agent with counting following the strategy `Halves'~\cite{wong1994professional} while using the play policy of another Off--MC--Agent that learned the play policy over 50 million episodes without counting
+Training an Off-MC-Agent with counting for 100 million episodes following the strategy of the complete point count system extended with a sidecount of `Fives' and `Aces'. These were counted explicitely as fives are the worst card for the player and Aces are the best card for the player. The sidecount only spans the interval of $[-3,3]$ for both fives and aces to keep the state from exploding completely. In training this agent used the play policy of another Off-MC-Agent that learned the play policy over 50 million episodes without counting previously.
+We would expect higher expected values per hand for this strategy. However unfortunately the results show worse expected value per hand in table~\ref{tab:betting_metrics}. This is due to the betting policy not being able to fully converge even with 100 million episodes due to the increased state-action space in comparison to the improved point counting system which increased the states by a factor of 21. The new sidecount however increases the amount of states by an additional factor of $7\times7=49$. This means the agent now has to estimate on $340\times21\times49=349860$ states (compare to table~\ref{tab:detailed_space}). This means that even for 100 million episodes there is almost no way to ever reach every state even once, leaving noise in many states.
 
-\begin{table*}[htbp]
-\caption{Evaluation results for all agents}
+\subsection{Evaluation of the Non-Betting Agents}
+The metrics for non-betting agents are found in
+Table~\ref{tab:results}. The expected value per hand confirms the
+ranking suggested by the policy agreement scores: \texttt{Off-MC} is
+the strongest learner at an EV/hand of $-0.0021$,
+followed by \texttt{Q-Learning} at $-0.0039$, while \texttt{SARSA} and
+\texttt{E-SARSA} trail at $-0.0093$ and $-0.0100$. Agreement with basic
+strategy follows this ordering, with \texttt{Off-MC} highest at
+$89.4\%$, which supports our claim that finite self-play can approach
+the mathematical optimum. The confidence intervals support the comparisons: the intervals of the mid-field agents overlap, so their
+relative ordering is not statistically significant, and only two rows show a concrete conclusion. 
+The reference \texttt{Basic Strategy} sits basically at
+break-even with an interval around zero, where \texttt{Off-MC
+1-Deck} is the only agent with an interval lying above zero
+($[0.0016, 0.0060]$). It is worth noting that \texttt{Off-MC} and \texttt{Q-Learning}
+also play at a lower variance than basic strategy (SD $1.11$ versus
+$1.16$). Interestingly \texttt{Off-MC + counting} performs worse than plain \texttt{Off-MC}, which means count aware play with a flat bet did not improve the policy which is however explained by the most likely cause being sparse high-count deviations which are noisy and not converged.
+
+\begin{table}[ht!]
+\caption{Evaluation results for all non-betting agents}
 \begin{center}
-\resizebox{\textwidth}{!}{
-\begin{tabular}{lrrrrrrlrrlll}
+\resizebox{1.04\columnwidth}{!}{
+\begin{tabular}{lrrrrrrlrrll}
 \hline
-Agent & N & EV/hand & EV\_CI\_low & EV\_CI\_high & House\_Edge\_\% & SD & N0\_hands & RoR\_\% & Agreement\_\% & Delta\_vs\_Basic & Delta\_CI & p\_value \\
+\textbf{Agent} & \textbf{EV/hand} & \textbf{EV\_CI} & \textbf{SD} & \textbf{Agreement\_\%} & \textbf{Delta\_vs\_Basic} \\
 \hline
-MC & 10000 & 0.0031 & -0.0196 & 0.0258 & -0.2730 & 1.1570 & 139352 & 18.6000 & 80.0000 & -0.0108 & [-0.0225, +0.0009] & 7.08e-02 \\
-Off--MC & 10000 & 0.0109 & -0.0108 & 0.0326 & -0.9930 & 1.1070 & 10321 & 7.4000 & 89.4000 & -0.0030 & [-0.0104, +0.0044] & 4.25e-01 \\
-Off--MC (counting) & 10000 & -0.0038 & -0.0257 & 0.0181 & 0.3440 & 1.1160 & n/a & 26.8000 & 89.0000 & -0.0177 & [-0.0491, +0.0137] & 2.70e-01 \\
-Off--MC H17 & 10000 & 0.0104 & -0.0113 & 0.0321 & -0.9460 & 1.1080 & 11348 & 8.0000 & 100.0000 & ref & ref & ref \\
-Off--MC 1-Deck & 10000 & -0.0021 & -0.0241 & 0.0199 & 0.1890 & 1.1240 & n/a & 25.6000 & 100.0000 & ref & ref & ref \\
-Basic Strategy & 10000 & 0.0139 & -0.0089 & 0.0367 & -1.2190 & 1.1620 & 6993 & 6.7000 & 100.0000 & -- & -- & ref \\
-Sarsa & 10000 & 0.0039 & -0.0189 & 0.0267 & -0.3420 & 1.1640 & 89068 & 18.0000 & 78.7000 & -0.0100 & [-0.0220, +0.0020] & 1.03e-01 \\
-Q-Learning & 10000 & 0.0120 & -0.0094 & 0.0335 & -1.1080 & 1.0920 & 8212 & 5.9000 & 85.5000 & -0.0018 & [-0.0102, +0.0065] & 6.65e-01 \\
-E-Sarsa & 10000 & 0.0028 & -0.0200 & 0.0256 & -0.2460 & 1.1610 & 172019 & 19.4000 & 78.7000 & -0.0111 & [-0.0233, +0.0011] & 7.34e-02 \\
+Basic Strategy & -0.0003 & [-0.0026, +0.002] & 1.1640 & -- & -- \\
+MC & -0.0084 & [-0.0107, -0.0061] & 1.1610 & 80.0 & -0.0081 \\
+Off-MC & -0.0021 & [-0.0043, +0.0001] & 1.1120 & 89.4 & -0.0018 \\
+Sarsa & -0.0093 & [-0.0116, -0.007] & 1.1660 & 78.7 & -0.0090 \\
+Q-Learning & -0.0039 & [-0.0061, -0.0018] & 1.1000 & 85.5 & -0.0036 \\
+E-Sarsa & -0.0100 & [-0.0122, -0.0077] & 1.1640 & 78.7 & -0.0097 \\
+Off-MC + counting & -0.0032 & [-0.0054, -0.001] & 1.1110 & 89.0 & -0.0029 \\
+Off-MC H17 & -0.0042 & [-0.0065, -0.002] & 1.1170 & -- & -- \\
+Off-MC 1-Deck & 0.0073 & [+0.0051, +0.0095]  & 1.1190 & -- & -- \\
 \hline
 \end{tabular}}
 \label{tab:results}
 \end{center}
-\end{table*}
+\end{table}
 
-\begin{figure}[htbp]
-\centerline{\includegraphics[width=\columnwidth]{figures/agent_ev_forest.png}}
-\caption{Agent EV Forest}
-\label{fig:ev-forest}
-\end{figure}
+\subsection{Evaluation of the Betting Agents}
+The betting results in Table~\ref{tab:betting_metrics} require a more differentiated
+evaluation, because EV/hand rewards agents for wagering more. The
+EV/unit column, which normalises this advantage by the average bet, is thus a
+fairer measure of betting. With this metric the fixed \texttt{Basic +
+Thorp bet} is the most efficient at $0.402\%$ per unit, bareely ahead
+of the \texttt{Off-MC + learned count and bet} agent at $0.355\%$. This holds even
+though the second reports the highest EV/hand ($0.0132$). This is a product of its aggressive betting, 
+which lifts the average bet to
+$3.715$ units. This improvement comes with risk: the standard deviation is much higher which makes the strategy more risky when playing with finite money as it might lead to the money running out before the bets can pay off.
+The confidence
+intervals show that only
+\texttt{Basic + Thorp bet}, \texttt{Off-MC + learned bet}, and \texttt{Off-MC +
+learned count and bet} have intervals clearly above zero, whereas the
+two remaining counting agents and the basic flat bet are around zero
+($[-0.0048, +0.0072]$ and $[-0.0020, +0.0098]$). Their unproven advantage is
+consistent with the earlier observation that the larger state-action
+space had not fully converged within the training. However especially for the \texttt{Off-MC + sidecount and bet} agent the results
+look promising and suggest profitable betting behaviour given more training.
 
-organize as the ladder, each rung answering a required question:
-
-A. Validation on Basic Strategy — multi-seed learning curves, deviation heatmap → 0, EV → known optimum with CRN-paired 95 % CIs. → "profit estimates correct?"
-B. Algorithm comparison — who learns fastest/most stably (MC vs TD, Double-Q vs Q, maximization bias). → "how do algorithms behave; advantages/disadvantages?"
-C. Complete Point-Count + betting — learned bet-ramp vs Thorp's; EV crosses positive; back it with the bankroll/risk figure.
-D. Rule variations (H17, decks) — deviation maps show which cells move and the bet-ramp steepens; explain each with theory (H17 strengthens the dealer → double 11 vs A, etc.; fewer decks → steeper advantage-vs-count → wider profitable spread). → "explain why rule changes caused the policy changes."
-E. Richer count (the improvement) — define it (side-count of aces / higher-correlation or composition-aware count), show higher profit, then the cost: bigger state space, sparse extreme-count buckets, how you stabilize. → closes the red line.
+\begin{table}[htb]
+\caption{Evaluation results for all betting agents}
+\begin{center}
+\resizebox{1.04\columnwidth}{!}{
+\begin{tabular}{lrlrrrr}
+\hline
+\textbf{Agent} & \textbf{EV/hand} & \textbf{EV\_CI} & \textbf{Avg\_bet} & \textbf{EV/unit\_\%} & \textbf{SD} \\
+\hline
+Basic + Thorp bet & 0.0067 & [+0.0027, +0.0107] & 1.661 & 0.402 & 2.033 \\
+Basic + flat bet & -0.0011 & [-0.0034, +0.0011] & 1.139 & -0.099 & 1.163 \\
+Off-MC + learned bet & 0.0064 & [+0.0008, +0.0120] & 2.217 & 0.289 & 2.864 \\
+Counting Off-MC + learned bet & 0.0012 & [-0.0048, +0.0072] & 2.405 & 0.050 & 3.039 \\
+Off-MC + learned count and bet & 0.0132 & [+0.0047, +0.0217] & 3.715 & 0.355 & 4.339 \\
+Off-MC + sidecount and bet & 0.0039 & [-0.0020, +0.0098] & 2.443 & 0.162 & 3.011 \\
+\hline
+\end{tabular}}
+\label{tab:betting_metrics}
+\end{center}
+\end{table}
 
 \section{Conclusion}
-the richness/stability lesson in one line; limitations (tabular, count autocorrelation in the ruin estimate); outlook (function approximation for the richer state, deeper penetration, Kelly betting).
+We tested if reinforcement learning can learn blackjack's known optimal
+strategies on its own from finite play. The answer is mostly yes. Every agent
+got close to the basic strategy but not exactly there, with Off-MC closest at
+$89.4\%$ agreement. The biggest problems were in the pairs, which are rare and
+therefore harder to learn.
+
+Adding Thorp's point count let the agents go from losing to winning. The
+agents all bet more than Thorp, and the agent that learned
+counting and betting together made the most money per hand. The rule changes also
+behaved as expected, with hit-on-soft-17 helping the dealer and a single
+deck giving the counting agent an advantage to turn a profit on a flat bet.
+
+The strongest result was our attempt to extend the count. Adding side
+counts of fives and aces made the state space too large to learn in 100
+million episodes, so it did worse than the simpler count. A bigger state space
+can raise theoretical profits but each state is visited too rarely to estimate
+precisely. This is exactly the trade-off the paper set out to explore.
+
+In the future it would make sense to migrate the code to another language that has less overhead and 
+enables faster simulation. This would enable better convergence in the same timeframe.
+However with the limited simulation speed we could still show that the agents can learn the policies
+and that the explosion of the state space is the limiting factor. As even when increasing the simulation speed 
+,this increase would be only linear meaning that the explosion  of the state space would remain the most limiting factor for learning.
 
 \bibliographystyle{IEEEtran}
 \bibliography{IEEEfull,references}

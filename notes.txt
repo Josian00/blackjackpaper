@@ -1,0 +1,9 @@
+organize as the ladder, each rung answering a required question:
+
+A. Validation on Basic Strategy — multi-seed learning curves, deviation heatmap → 0, EV → known optimum with CRN-paired 95 % CIs. → "profit estimates correct?"
+B. Algorithm comparison — who learns fastest/most stably (MC vs TD, Double-Q vs Q, maximization bias). → "how do algorithms behave; advantages/disadvantages?"
+C. Complete Point-Count + betting — learned bet-ramp vs Thorp's; EV crosses positive; back it with the bankroll/risk figure.
+D. Rule variations (H17, decks) — deviation maps show which cells move and the bet-ramp steepens; explain each with theory (H17 strengthens the dealer → double 11 vs A, etc.; fewer decks → steeper advantage-vs-count → wider profitable spread). → "explain why rule changes caused the policy changes."
+E. Richer count (the improvement) — define it (side-count of aces / higher-correlation or composition-aware count), show higher profit, then the cost: bigger state space, sparse extreme-count buckets, how you stabilize. → closes the red line.
+
+the richness/stability lesson in one line; limitations (tabular, count autocorrelation in the ruin estimate); outlook (function approximation for the richer state, deeper penetration, Kelly betting).
