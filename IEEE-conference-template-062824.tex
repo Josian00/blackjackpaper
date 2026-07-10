@@ -13,8 +13,7 @@
     T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
 \begin{document}
 
-\title{Blackjack Paper
-}
+\title{Rediscovering Optimal Blackjack Strategies with Reinforcement Learning: The Representation-Stability Trade-off}
 
 \author{\IEEEauthorblockN{1\textsuperscript{st} Josian Müller}
 \IEEEauthorblockA{\textit{MAI} \\
@@ -39,17 +38,17 @@ As Blackjacks optimal policies are known in a closed form it is of interest to f
 Therefore we will be exploring various methods to increase profits by scaling the difficulty of the learning processs in different steps and thus increasing the size of the state representation while using the ground truth optima to evaluate the effectiveness of applied methods. 
 
 This approach will ultimately try to push past the boundaries of the point count system introduced in~\cite{thorp1962beat} and demonstrate different strategies to learn policies for various scenarios. Starting off we will attempt to learn the basic strategy for Blackjack with various Reinforcement Learning algorithms, followed by the point count system from~\cite{thorp1962beat}. We will then investigate the impact on expected profits when playing under changed house rules.
-Then, to try and beat human players, we will attempt to implement a more nuanced counting strategy that will vastly increase the state space to try to increase profits further. 
+Then, to try and beat human players, we will attempt to implement a more nuanced counting strategy that will increase the state space to increase profits. 
 
-We will start by defining important concepts followed by a closer look into the Reinforcement Learning Agents. Then the experimental environment will be introduced to allow for reproducability of the following experiments and their evaluation.
+We will start by defining important concepts followed by a closer look into the Reinforcement Learning Agents. Then the experimental environment will be introduced to allow for reproducability of the experiments and their evaluation.
 
 \section{Background and Problem}\label{sec:backgroundandproblem}
-To use Reinforcement Learning to learn a policy for Blackjack we first have to understand the baseline rules of the game and our environment. We will be playing Blackjack with a six Deck shoe that is continuous, meaning it does not get reshuffled between rounds. We will be using standard house rules where the dealer hits up to a value of less or equal to 16 and stands on all 17s, including soft 17 and anything higher. This rule for the dealer is often called `S17'. Blackjack will pay the standard 3:2 amount. We allow doubling on any two cards as well as double after split. Splitting after splitting is also allowed.
-Insurance is always offered when the dealer shows an ace, however we do not allow surrendering. The baseline bet is always 1. Most of these rules are taken from~\cite{thorp1962beat} to make comparison to the basic strategy in the book easier. This is also necessary as rule changes shift the house edge, which will throw us off when comparing to the numbers from~\cite{thorp1962beat} and~\cite{Sutton1998}.
+To use Reinforcement Learning to learn a policy for Blackjack we first have to understand the baseline rules of the game and our environment. We will be playing Blackjack with a six Deck shoe that is continuous, meaning it does not get reshuffled between rounds. Instead the decks are shuffled when $75\%$ of the cards have been dealt. Apart from that we will be using mostly standard house rules where the dealer hits up to a value of less or equal to 16 and stands on all 17s, including soft 17 and anything higher. This rule for the dealer is often called `S17'. Blackjack will pay the standard 3:2 amount. We allow doubling on any two cards as well as double after split. Splitting after splitting is also allowed.
+Insurance is always offered when the dealer shows an ace, however we do not allow surrendering. The baseline bet is always 1. Most of these rules are taken from~\cite{thorp1962beat} to make comparison to the basic strategy in the book easier. However due to our liberal rules concerning double and split we expect the house edge to be smaller as these rules are in the players favour.
 
 \subsection{Markov-Decision-Process}\label{sec:markovdecision}
 The Problem we are trying to solve with Reinforcement Learning is a Markov-Decision-Process~\cite{Sutton1998}(p. 98 et seq.) which means we are looking at a tuple of the form (S,~A,~P,~R,~$\gamma$). This means we have a state, an action space, a transition function, rewards and a discount factor $\gamma$. 
-In our case specifically the state consists of: \texttt{(playerValue, dealerUpcard, isSoft, canSplit)}
+In our case specifically the state consists of: \texttt{(playerValue, dealerUpcard, isSoft, canSplit, count)}
 
 Our action space for every step is a subspace of: \texttt{(Hit, Stand, Double, Split, Insurance)}
 
@@ -64,7 +63,7 @@ The reward function defined as:
     R(s, a, s')
 \end{equation}
 describes the immediate reward received for moving to a new state $s'$ given the current state $s$ and action $a$.
-The discount factor $\gamma$ is 1 in our case as we have an episodic task with a guaranteed finite ending, which means, that $\gamma$ has no effect.
+The discount factor $\gamma$ is 1 in our case as we have an undiscounted episodic task with a guaranteed finite ending, which means, that $\gamma$ has no effect.
 
 This problem has as stated a known optima which will be used as ground truth in the experiments. We will be looking at two specific strategies from~\cite{thorp1962beat} for this. 
 
@@ -220,8 +219,8 @@ Because the value gap between the best and second-best action is small in blackj
 
 We therefore use the decaying step size $\alpha_t(s,a) = 1/N(s,a)$, where
 $N(s,a)$ counts visits to the pair. This is the running mean of the
-observed targets and it satisfies the Robbins-Monro conditions from the book
-$\sum_t \alpha_t = \infty$ and $\sum_t \alpha_t^2 < \infty$~\cite{Sutton1998}.
+observed targets and it satisfies the Robbins-Monro conditions 
+$\sum_t \alpha_t = \infty$ and $\sum_t \alpha_t^2 < \infty$ from the book~\cite{Sutton1998}.
 This ensures the step size is large enough to escape the initial value, but also shrinking fast enough that the
 noise averages out and the estimate converges.
 This is also why the Monte Carlo agents needed no fix as they were convergent due to the $1/N$ schedule, while TD agents converge only when their step size is tied to the visit count.
@@ -247,17 +246,17 @@ Specifically, the Monte Carlo and Temporal Difference action-value updates were 
 This helped achieve a constant memory footprint per update in contrast to the naive approach of storing and averaging all historical returns where memory usage exploded.
 
 The environment simulates a continuous 6-deck shoe. The complete point running count is only reset to zero when the shoe is reshuffled. 
-As established in Section~\ref{sec:backgroundandproblem}, integrating this count into the state representation expands the dimensionality.
 
 To ensure reproducibility of experimental results, random numbers were seeded for evaluation to maintain consistent stochastic trajectories across different algorithms.
 
 \section{Experiments and Evaluation}
 
-Multiple Reinforcement Learning agents were trained for the experiments. Their configuration and training parameters can be found in table~\ref{tab:agent_configs}. 
+Multiple Reinforcement Learning agents were trained for the experiments and evaluated over 1 million episodes. Their configuration and training parameters can be found in table~\ref{tab:agent_configs}. 
 
-\begin{table*}[htbp]
+\begin{table}[htbp]
 \caption{Agent Configurations and Training Parameters}
 \begin{center}
+\resizebox{1.04\columnwidth}{!}{
 \begin{tabular}{|l|c|l|l|}
 \hline
 \textbf{Agent} & \textbf{Training Episodes} & \textbf{Playing Behaviour} & \textbf{Betting Behaviour} \\
@@ -290,12 +289,12 @@ Counting Off-MC + learned bet & 30M & Off-MC + counting & Trained \\
 \hline
 Off-MC + learned count and bet & 100M & Trained (With Count) & Trained \\
 \hline
-Off-MC + sidecount and bet & 100M & Trained (Improved Count) & Trained \\
+Off-MC + sidecount and bet & 100M & Off-MC & Trained \\
 \hline
-\end{tabular}
+\end{tabular}}
 \label{tab:agent_configs}
 \end{center}
-\end{table*}
+\end{table}
 
 \subsection{Testing various Reinforcement Learning Algorithms}
 For the first Experiment we will train multiple Agents using different algorithms and evaluate them against the basic strategy. The used algorithms include:
@@ -322,7 +321,7 @@ The numbers in figure~\ref{fig:policydeviation} and table~\ref{tab:results} show
 \label{fig:bankroll}
 \end{figure}
 
-Figure~\ref{fig:bankroll} shows the bankroll of the agents when running a flat bet of $1$ for their learned strategy. It can be seen that all of the Agents (\texttt{First Visit Monte Carlo}, \texttt{Off-MC}, \texttt{Sarsa}, \texttt{Expected Sarsa}, \texttt{Q-Learning}) loose money continuously over time with small winnings throughout but in total a big loss. In comparison to the basic strategy, that stays almost neutral, we can see that the agents could not match it. \texttt{E-Sarsa} performed the worst followed by \texttt{Sarsa} and \texttt{MC}. \texttt{Q-Learning} performs much better and \texttt{Off-MC} is the best of the basic agents.
+Figure~\ref{fig:bankroll} shows the bankroll of the agents when running a flat bet of $1$ for their learned strategy. It can be seen that all of the Agents (\texttt{First Visit Monte Carlo}, \texttt{Off-MC}, \texttt{Sarsa}, \texttt{Expected Sarsa}, \texttt{Q-Learning}) lose money continuously over time with small winnings throughout but in total a big loss. In comparison to the basic strategy, that stays almost neutral, we can see that the agents could not match it. \texttt{E-Sarsa} performed the worst followed by \texttt{Sarsa} and \texttt{MC}. \texttt{Q-Learning} performs much better and \texttt{Off-MC} is the best of the basic agents.
 
 \subsection{Testing betting policies}
 To investigate the agents capabilities in respect to setting the correct bet amount, we have tested 5 different scenarios:
@@ -340,7 +339,7 @@ To investigate the agents capabilities in respect to setting the correct bet amo
 \label{fig:betramp}
 \end{figure}
 
-The graphs in figure~\ref{fig:betramp} show the chosen bet by each agent depending on the current count. Here we can clearly see the comparison to the bet amount proposed by Thorp in~\cite{thorp1962beat}. We can see that all agents learn to bet more than the `Thorp' bet, which is the expected behaviour, as Thorp's only reason not to bet the full amount is to avoid detection in a casino, even though it would be mathematically optimal to bet the highest possible amount. However we can see that none of the agents converged fully. The \texttt{Off-MC + learned count and bet} agent that learned counting and betting at the same time over 100 million episodes shows the best convergence in betting behaviour as it bets the full amount from zero upwards.
+The graphs in figure~\ref{fig:betramp} show the chosen bet by each agent depending on the current count. Here we can clearly see the comparison to the bet amount proposed by Thorp in~\cite{thorp1962beat}. We can see that all agents learn to bet more than the `Thorp' bet, which is the expected behaviour, as Thorp's reason not to bet the full amount is to avoid detection in a casino and reduce the risk of bankrupcy, which the agents do not have to worry about. However we can see that none of the agents converged fully. The \texttt{Off-MC + learned count and bet} agent that learned counting and betting at the same time over 100 million episodes shows the best convergence in betting behaviour as it bets the full amount from zero upwards.
 
 \begin{figure}[htbp]
 \centerline{\includegraphics[width=\columnwidth]{figures/betting_bankroll_timeline.png}}
@@ -370,11 +369,12 @@ a single-deck being a near neutral base game to begin with.
 
 \subsection{Improving the Complete Point Count}
 Training an Off-MC-Agent with counting for 100 million episodes following the strategy of the complete point count system extended with a sidecount of `Fives' and `Aces'. These were counted explicitely as fives are the worst card for the player and Aces are the best card for the player. The sidecount only spans the interval of $[-3,3]$ for both fives and aces to keep the state from exploding completely. In training this agent used the play policy of another Off-MC-Agent that learned the play policy over 50 million episodes without counting previously.
-We would expect higher expected values per hand for this strategy. However unfortunately the results show worse expected value per hand in table~\ref{tab:betting_metrics}. This is due to the betting policy not being able to fully converge even with 100 million episodes due to the increased state-action space in comparison to the improved point counting system which increased the states by a factor of 21. The new sidecount however increases the amount of states by an additional factor of $7\times7=49$. This means the agent now has to estimate on $340\times21\times49=349860$ states (compare to table~\ref{tab:detailed_space}). This means that even for 100 million episodes there is almost no way to ever reach every state even once, leaving noise in many states.
+Because the play policy is fixed, the side counts enlarge only the betting state to $21\times7\times7=1029$. All $1029$ were visited over the 100 million episodes, however the distribution is skewed. The neutral state alone received roughly $11\%$ of total visits while exteme-count combinations that have the highest influence on the results only received tens of samples. These tails therefore stay too noisy to learn the correct bet, which is why the count underperforms the \texttt{Off-MC + learned bet} despite having higher theoretical profits.
 
 \subsection{Evaluation of the Non-Betting Agents}
 The metrics for non-betting agents are found in
-Table~\ref{tab:results}. The expected value per hand confirms the
+Table~\ref{tab:results}. The expected values per hand confirm, that our more liberal game rules shifted the house edge from the cited $0.5\%$ down to around $0.1\%$.
+The expected value per hand also confirms the
 ranking suggested by the policy agreement scores: \texttt{Off-MC} is
 the strongest learner at an EV/hand of $-0.0021$,
 followed by \texttt{Q-Learning} at $-0.0039$, while \texttt{SARSA} and
@@ -386,9 +386,7 @@ relative ordering is not statistically significant, and only two rows show a con
 The reference \texttt{Basic Strategy} sits basically at
 break-even with an interval around zero, where \texttt{Off-MC
 1-Deck} is the only agent with an interval lying above zero
-($[0.0016, 0.0060]$). It is worth noting that \texttt{Off-MC} and \texttt{Q-Learning}
-also play at a lower variance than basic strategy (SD $1.11$ versus
-$1.16$). Interestingly \texttt{Off-MC + counting} performs worse than plain \texttt{Off-MC}, which means count aware play with a flat bet did not improve the policy which is however explained by the most likely cause being sparse high-count deviations which are noisy and not converged.
+($[0.0016, 0.0060]$). Interestingly \texttt{Off-MC + counting} performs worse than plain \texttt{Off-MC}, which means count aware play with a flat bet did not improve the policy, which is however explained by the most likely cause being the sparse high-count deviations which are noisy and not converged.
 
 \begin{table}[ht!]
 \caption{Evaluation results for all non-betting agents}
@@ -466,17 +464,15 @@ counting and betting together made the most money per hand. The rule changes als
 behaved as expected, with hit-on-soft-17 helping the dealer and a single
 deck giving the counting agent an advantage to turn a profit on a flat bet.
 
-The strongest result was our attempt to extend the count. Adding side
-counts of fives and aces made the state space too large to learn in 100
-million episodes, so it did worse than the simpler count. A bigger state space
-can raise theoretical profits but each state is visited too rarely to estimate
-precisely. This is exactly the trade-off the paper set out to explore.
+Our strongest result showing the representation vs. stability tradeoff is the comparison of \texttt{Off-MC} with $340$ play states and \texttt{Off-MC + counting} with $7140$ play states
+at the same 50 million episodes that clearly demonstrate that the same algorithm and budget but larger representation
+led to a worse expected value and no agreement gain. 
+This is exactly the trade-off the paper set out to explore.
 
 In the future it would make sense to migrate the code to another language that has less overhead and 
 enables faster simulation. This would enable better convergence in the same timeframe.
 However with the limited simulation speed we could still show that the agents can learn the policies
-and that the explosion of the state space is the limiting factor. As even when increasing the simulation speed 
-,this increase would be only linear meaning that the explosion  of the state space would remain the most limiting factor for learning.
+and that the explosion of the state space is the limiting factor.
 
 \bibliographystyle{IEEEtran}
 \bibliography{IEEEfull,references}
