@@ -2,7 +2,7 @@
 
 **The Representation–Stability Trade-off**. Josian Müller, MAI, THWS Würzburg
 
-📄 Final paper: [`build/Final Paper/RediscoveringOptimalBlackjackStrategieswithReinforcementLearning.pdf`](build/Final%20Paper/RediscoveringOptimalBlackjackStrategieswithReinforcementLearning.pdf)
+📄 Final paper: [`Final Paper/RediscoveringOptimalBlackjackStrategieswithReinforcementLearning.pdf`](Final%20Paper/RediscoveringOptimalBlackjackStrategieswithReinforcementLearning.pdf)
 
 ## What the paper is about
 
